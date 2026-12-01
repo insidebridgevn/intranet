@@ -362,6 +362,8 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .xm-wl ol,.xm-mini{margin:6px 0 10px;padding-left:20px}.xm-wl li{margin:3px 0;font-weight:600}.xm-mini{margin:0;font-size:13px}
 .xm-ol{margin:0;padding-left:22px;display:grid;gap:10px}.xm-ol li{line-height:1.55}.xm-ol li::marker{color:var(--xr);font-weight:800}
 .xm-tips{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(242,193,78,.16)}.xm-tips ul{margin:6px 0 0;padding-left:20px}
+.xm-tap{border:0;font:inherit;cursor:pointer;text-align:left;transition:transform .15s}.xm-tap:hover{transform:translateY(-2px)}.xm-reveal.xm-tap{display:block;width:100%;text-align:center}
+.xm-tap:not(.open) b{letter-spacing:.06em;filter:blur(.3px);opacity:.85}
 .xm-drop{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(242,193,78,.2);border:1px dashed #C99A1E;font-size:13.5px;font-weight:600}
 .xm-no{color:var(--xr);font-variant-numeric:tabular-nums}
 .xm-admin{border-top:4px dashed var(--xg)}
@@ -3377,9 +3379,9 @@ VIEWS.santa = async el => {
   if (wantMusic) xmMusic(true);   // mở tab bằng cú bấm → trình duyệt cho phát nhạc
   let d = await call0('santa.get', S.xmDemo ? { demo: S.xmDemo } : {});
   const off = d.serverMs - Date.now(), now = () => Date.now() + off;
-  let showNames = false, q = '';
+  let showNames = false, q = '', seeMine = false, seeTg = false;   // số bí mật ẩn mặc định, bấm mới hiện
   const draw = () => {
-    const c = d.cfg, ph = d.phase, me = d.me, tg = d.target;
+    const c = d.cfg, ph = d.phase, me = d.me, tg = d.target, TN = tg ? (seeTg ? '#' + tg.no : '#••') : '';
     const steps = [
       { at: c.from, t: L2('Đọc luật chơi', '게임 규칙 확인'), on: true },
       { at: c.wish, t: L2('Ghi 3 món quà mong muốn', '받고 싶은 선물 3가지 작성'), on: ph.wish },
@@ -3396,7 +3398,7 @@ VIEWS.santa = async el => {
         <h1>Secret Santa</h1>
         <p class="xm-sub">${L2('Bốc thăm bí mật · tặng quà Giáng sinh · đoán xem ai là Santa của bạn', '비밀 추첨 · 크리스마스 선물 교환 · 나의 산타를 맞혀보세요')}</p>
         <div class="xm-hrow">
-          ${me ? `<div class="xm-ball"><small>${L2('Số của bạn', '나의 번호')}</small><b>#${me.no}</b><span>${L2('Chỉ bạn biết số này', '본인만 아는 번호')}</span></div>` : d.joined === false ? `<div class="xm-ball off"><small>${L2('Bạn không nằm trong danh sách tham gia', '참가 대상이 아닙니다')}</small></div>` : ''}
+          ${me ? `<button class="xm-ball xm-tap ${seeMine ? 'open' : ''}" id="xm-seeme"><small>${L2('Số của bạn', '나의 번호')}</small><b>${seeMine ? '#' + me.no : '#••'}</b><span>${seeMine ? L2('Bấm để ẩn lại', '다시 숨기려면 클릭') : '👆 ' + L2('Bấm để xem số', '클릭해서 번호 보기')}</span></button>` : d.joined === false ? `<div class="xm-ball off"><small>${L2('Bạn không nằm trong danh sách tham gia', '참가 대상이 아닙니다')}</small></div>` : ''}
           ${next ? `<div class="xm-count"><small>${next.t}</small><b id="xm-cd">${xmLeft(+next.at - now())}</b></div>` : ''}
         </div>
       </section>
@@ -3418,9 +3420,9 @@ VIEWS.santa = async el => {
           <h3>🎅 ${L2('Bạn là Santa của…', '나는 누구의 산타?')}</h3>
           ${!ph.draw ? `<div class="xm-lock big">🔒 ${L2(`Bốc thăm đúng ${c.draw.slice(11)} ngày ${xmDay(c.draw)}`, `${xmDay(c.draw)} ${c.draw.slice(11)} 추첨`)}<br><small>${L2('Hệ thống tự bốc ngẫu nhiên, không ai tự bốc trúng mình.', '시스템이 무작위로 추첨하며, 자기 자신은 뽑히지 않습니다.')}</small></div>`
             : !tg ? `<div class="xm-lock">${L2('Bạn không có trong lượt bốc thăm.', '추첨 대상이 아닙니다.')}</div>`
-            : `<div class="xm-reveal"><small>${L2('Người nhận quà của bạn là số', '내가 선물할 사람의 번호')}</small><b>#${tg.no}</b><span>${L2('Bạn không biết tên – chỉ biết số. Giữ bí mật nhé!', '이름은 비공개 – 번호만 알 수 있어요. 비밀을 지켜 주세요!')}</span></div>
-              <div class="xm-wl"><b>${L2(`Số #${tg.no} muốn nhận:`, `#${tg.no}번이 받고 싶은 선물:`)}</b>${tg.wishes.some(Boolean) ? `<ol>${tg.wishes.filter(Boolean).map(w => `<li>${esc(w)}</li>`).join('')}</ol>${tg.note ? `<p class="xm-hint">✎ ${esc(tg.note)}</p>` : ''}` : `<p class="xm-hint">${L2(`Số #${tg.no} chưa ghi quà – bạn cứ chọn một món dễ thương trong budget, hoặc quay lại xem sau.`, `#${tg.no}번이 아직 작성하지 않았습니다 – 예산 안에서 귀여운 선물을 골라 주세요.`)}</p>`}</div>
-              <p class="xm-hint">🏷️ ${L2(`Gói quà và dán nhãn <b>#${tg.no}</b> bên ngoài (không ghi tên bạn).`, `선물을 포장하고 겉에 <b>#${tg.no}</b>를 붙여 주세요 (이름 X).`)}</p>
+            : `<button class="xm-reveal xm-tap ${seeTg ? 'open' : ''}" id="xm-seetg"><small>${L2('Người nhận quà của bạn là số', '내가 선물할 사람의 번호')}</small><b>${TN}</b><span>${seeTg ? L2('Bạn không biết tên – chỉ biết số. Giữ bí mật nhé! (bấm để ẩn)', '이름은 비공개 – 번호만 알 수 있어요. 비밀을 지켜 주세요! (클릭해서 숨기기)') : '👆 ' + L2('Bấm để xem số', '클릭해서 번호 보기')}</span></button>
+              <div class="xm-wl"><b>${L2(`Số ${TN} muốn nhận:`, `${TN}번이 받고 싶은 선물:`)}</b>${tg.wishes.some(Boolean) ? `<ol>${tg.wishes.filter(Boolean).map(w => `<li>${esc(w)}</li>`).join('')}</ol>${tg.note ? `<p class="xm-hint">✎ ${esc(tg.note)}</p>` : ''}` : `<p class="xm-hint">${L2(`Số ${TN} chưa ghi quà – bạn cứ chọn một món dễ thương trong budget, hoặc quay lại xem sau.`, `${TN}번이 아직 작성하지 않았습니다 – 예산 안에서 귀여운 선물을 골라 주세요.`)}</p>`}</div>
+              <p class="xm-hint">🏷️ ${L2(`Gói quà và dán nhãn <b>${TN}</b> bên ngoài (không ghi tên bạn).`, `선물을 포장하고 겉에 <b>${TN}</b>를 붙여 주세요 (이름 X).`)}</p>
               <div class="xm-drop">📦 ${L2(`Chuẩn bị quà xong, vui lòng mang lên <b>phòng Quản lý</b> trước ngày ${xmDay(c.party)}.`, `선물 준비가 끝나면 ${xmDay(c.party)} 전까지 <b>관리팀 사무실</b>로 가져다 주세요.`)}</div>`}
         </section>
       </div>
@@ -3460,6 +3462,8 @@ VIEWS.santa = async el => {
     const sv = $('#xm-save', el); if (sv) sv.onclick = async () => { busy(sv, true, L2('Đang lưu…', '저장 중…'));
       try { d = await call0('santa.wish', { w1: $('#xm-w0').value, w2: $('#xm-w1').value, w3: $('#xm-w2').value, note: $('#xm-note').value, demo: S.xmDemo }); toast(L2('Đã lưu danh sách quà 🎁', '선물 목록을 저장했습니다 🎁')); draw(); }
       catch (err) { toast(err.message, 'err'); busy(sv, false); } };
+    const sm = $('#xm-seeme', el); if (sm) sm.onclick = () => { seeMine = !seeMine; draw(); };
+    const st = $('#xm-seetg', el); if (st) st.onclick = () => { seeTg = !seeTg; draw(); };
     const nb = $('#xm-names', el); if (nb) nb.onclick = () => { showNames = !showNames; draw(); };
     const qi = $('#xm-q', el); if (qi) qi.oninput = e => { q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $('#xm-q', el); n.focus(); n.setSelectionRange(pos, pos); };
     $$('[data-xd]', el).forEach(b => b.onclick = async () => { S.xmDemo = b.dataset.xd; d = await call0('santa.get', { demo: S.xmDemo }); draw(); });
