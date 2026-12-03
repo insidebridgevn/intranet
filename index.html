@@ -2173,7 +2173,7 @@ async function drawStaffReq(b){
   mOpts();
   $('#ds-m').onchange = e => { month = e.target.value; paintStaff(); };
   const emps = await call('req.emps');
-  $('#ds-emp').innerHTML = '<option value="">— Chọn nhân viên —</option><option value="*ALL*">★ Tất cả nhân viên</option>' + emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} · ${esc(e.id)}${e.dept ? ' · ' + esc(e.dept) : ''}</option>`).join('');
+  $('#ds-emp').innerHTML = '<option value="">— Chọn nhân viên —</option><option value="*ALL*">★ Tất cả nhân viên</option>' + emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} · ${esc(e.id)}${e.dept ? ' · ' + esc(e.dept) : ''}${e.left ? ' · ' + L2('Đã nghỉ', '퇴사') : ''}</option>`).join('');
   $('#ds-emp').onchange = async e => {
     const id = e.target.value, box = $('#ds-b');
     if (!id) { box.innerHTML = ''; return; }
@@ -2274,7 +2274,7 @@ VIEWS.chamcong = async el => {
     $('#cc-next').onclick = () => { const d = parseISO(month+'-01'); d.setMonth(d.getMonth()+1); month = isoDate(d).slice(0,7); sel = ''; load(); };
     $('#cc-v').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; store.set('ibvn_ccv', view); $$('#cc-v button').forEach(x => x.classList.toggle('on', x === b)); paint(); };
     if (canAll) {
-      call('att.emps').then(list => { $('#cc-emp').innerHTML = `<option value="${esc(S.user.id)}">Của tôi</option>` + list.filter(e => e.id !== S.user.id).map(e => `<option value="${esc(e.id)}">${esc(e.name)} · ${esc(e.id)}</option>`).join(''); $('#cc-emp').value = empId; }).catch(() => {});
+      call('att.emps').then(list => { $('#cc-emp').innerHTML = `<option value="${esc(S.user.id)}">Của tôi</option>` + list.filter(e => e.id !== S.user.id).map(e => `<option value="${esc(e.id)}">${esc(e.name)} · ${esc(e.id)}${e.left ? ' · ' + L2('Đã nghỉ', '퇴사') : ''}</option>`).join(''); $('#cc-emp').value = empId; }).catch(() => {});
       $('#cc-emp').onchange = e => { empId = e.target.value; sel = ''; load(); };
     }
     let days = [], BL = {};
@@ -2473,7 +2473,7 @@ VIEWS.chamcong = async el => {
       const rows = LIST.filter(x => filt === 'all' || x.flags.includes(filt)).sort((a, b) => a.day === b.day ? (a.e.name < b.e.name ? -1 : 1) : (a.day < b.day ? 1 : -1));
       $('#ca-lt').textContent = filt === 'all' ? `Chi tiết (${rows.length} dòng)` : `${(KINDS.find(k => k.k === filt) || {}).l} (${rows.length} lượt)`;
       $('#ca-list').innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ngày</th><th>Nhân viên</th><th>Bộ phận</th><th>Giờ vào</th><th>Giờ ra</th><th>Tổng giờ</th><th>Trạng thái</th>${R.canEdit ? '<th></th>' : ''}</tr></thead><tbody>
-        ${rows.slice(0, 1500).map(x => `<tr><td class="tnum">${WD[parseISO(x.day).getDay()]} ${vnDate(x.day).slice(0, 5)}</td><td><b>${esc(x.e.name)}</b><div class="small muted">${esc(x.e.id)}</div></td><td class="small">${esc(x.e.dept)}${x.slot ? `<div><span class="pill brand" style="font-size:10.5px;padding:1px 7px;margin-top:3px">${ic('clock')}${esc(x.slot)}</span></div>` : ''}</td>
+        ${rows.slice(0, 1500).map(x => `<tr><td class="tnum">${WD[parseISO(x.day).getDay()]} ${vnDate(x.day).slice(0, 5)}</td><td><b>${esc(x.e.name)}</b>${x.e.left ? ` <span class="pill">${L2('Đã nghỉ', '퇴사')}</span>` : ''}<div class="small muted">${esc(x.e.id)}</div></td><td class="small">${esc(x.e.dept)}${x.slot ? `<div><span class="pill brand" style="font-size:10.5px;padding:1px 7px;margin-top:3px">${ic('clock')}${esc(x.slot)}</span></div>` : ''}</td>
           <td class="tnum ${x.flags.includes('late') ? 'bad-t' : ''}">${x.mixed ? attTwo(x.evt.in, x.of.in) : x.ci ? x.ci.slice(0, 5) : '—'}</td><td class="tnum ${x.flags.includes('early') ? 'bad-t' : ''}">${x.mixed ? attTwo(x.evt.out, x.of.out) : x.co ? x.co.slice(0, 5) : '—'}</td><td class="tnum">${attHms(x.hrs) || '—'}</td>
           <td>${x.flags.filter(f => LAB[f] && f !== 'off' && f !== 'holiday').map(f => `<span class="pill ${LAB[f][1]}">${LAB[f][0]}</span>`).join(' ')}${x.offTag ? ` <span class="pill brand" data-noi18n>${esc(x.offTag)}</span>` : ''}${dtNote(x)}${editNote(x.edit)}</td>${R.canEdit ? `<td><button class="btn sm ghost" data-ed="${esc(x.e.id)}|${x.day}">${ic('edit')}Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
         : `<div class="empty"><div class="ico">${ic('check')}</div><b>Không có dòng nào</b>Thử chọn mục khác hoặc ngày khác.</div>`;
@@ -2589,6 +2589,7 @@ function attBuild(R){
   days.forEach(day => {
     const dow = parseISO(day).getDay() || 7, work = wd.includes(dow), isToday = day === R.today;
     R.emps.forEach(e => {
+      if (e.left && e.last && day > e.last) return;   // NV đã nghỉ: không tính các ngày sau lần quét cuối
       const key = e.id + '|' + day, r = by[key], fx = flex.has(e.id), dl = R.dtAt ? (R.dt || {})[key] || [] : [];
       const offs = dl.filter(d => d.t === 'nghi'), offK = offs.map(d => dtNorm(d.k));
       const amOff = offK.some(k => /SANG/.test(k)), pmOff = offK.some(k => /CHIEU/.test(k)), fullOff = offs.length > 0 && !amOff && !pmOff;
@@ -3306,7 +3307,7 @@ VIEWS.phepot = async el => {
     const draw = () => {
       const k = q.toLowerCase(), rows = d.list.filter(x => !k || (x.name + ' ' + x.id + ' ' + x.dept).toLowerCase().includes(k));
       $('#bo-l', b).innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nhân viên</th><th>Bộ phận / chức vụ</th><th class="num">Phép còn</th><th class="num">OT còn (giờ)</th><th>Đầu kỳ</th><th></th></tr></thead><tbody>
-        ${rows.map(x => `<tr class="clk" data-id="${esc(x.id)}"><td data-noi18n><b>${esc(x.name)}</b><div class="small muted">${esc(x.id)}</div></td><td data-noi18n>${esc(x.dept)}${x.position ? `<div class="small muted">${esc(x.position)}</div>` : ''}</td>
+        ${rows.map(x => `<tr class="clk" data-id="${esc(x.id)}"><td data-noi18n><b>${esc(x.name)}</b>${x.left ? ` <span class="pill">${L2('Đã nghỉ', '퇴사')}</span>` : ''}<div class="small muted">${esc(x.id)}</div></td><td data-noi18n>${esc(x.dept)}${x.position ? `<div class="small muted">${esc(x.position)}</div>` : ''}</td>
           ${x.err ? `<td colspan="3"><span class="pill bad" data-noi18n>${esc(x.err)}</span></td>` : `<td class="num"><b>${n2(x.phep)}</b></td><td class="num"><b>${n2(x.ot)}</b></td><td data-noi18n>${x.month ? mmyy(x.month + '-01') : '—'}</td>`}
           <td>${x.otxWait ? `<span class="pill warn" data-noi18n>${L2(`${x.otxWait} OT event chờ`, `OT 이벤트 ${x.otxWait}건 대기`)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
       $$('#bo-l tr[data-id]', b).forEach(r => r.onclick = () => detail(r.dataset.id, list));
