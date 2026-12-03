@@ -388,6 +388,7 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .mt-tag{margin-left:auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
 .mt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.mt-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.mt-row svg{width:17px;height:17px;color:var(--muted)}.mt-row input{width:17px;height:17px;accent-color:var(--brand,#f26b2b)}.mt-all{border-color:var(--warn);background:var(--warn-bg)}
 .tbl .num{text-align:right;white-space:nowrap}.tbl td.pos{color:var(--ok);font-weight:700}.tbl td.neg{color:var(--bad,#c0392b);font-weight:700}.tbl tr.clk{cursor:pointer}.tbl tr.clk:hover td{background:var(--surface-2,rgba(0,0,0,.03))}
+.pay-tbl th,.pay-tbl td{white-space:nowrap;font-size:12.5px}.pay-tbl td.strong{font-weight:700;color:var(--text)}.note .pay-tbl{margin-top:8px;background:var(--surface);border-radius:10px}
 .bal-tbl tr.bal-open td,.bal-tbl tr.bal-close td{background:var(--surface-2,rgba(0,0,0,.03))}.bal-tbl tr.bal-future td{opacity:.6}.bal-stats .stat .v{font-size:30px}
 .tbl tbody tr:hover{background:var(--surface-2)}
 .tbl-wrap{overflow:auto;border-radius:0 0 var(--r) var(--r);border-top:1px solid var(--line)}
@@ -2267,7 +2268,7 @@ VIEWS.chamcong = async el => {
         <span class="spacer"></span>
         <div class="seg" id="cc-v"><button data-v="cal">${ic('calendar')}Lịch</button><button data-v="chart">${ic('chart')}Biểu đồ</button><button data-v="list">${ic('menu')}Danh sách</button></div>
       </div>
-      <div class="small muted" id="cc-upd" style="padding:0 20px 8px"></div><div id="cc-al" style="padding:0 20px 10px"></div><div class="cc-flags" id="cc-fl"></div>
+      <div class="small muted" id="cc-upd" style="padding:0 20px 8px"></div><div id="cc-pay" style="padding:0 20px"></div><div id="cc-al" style="padding:0 20px 10px"></div><div class="cc-flags" id="cc-fl"></div>
       <div id="cc-days">${skel(5,44)}</div></div></div>`;
     $$('#cc-v button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
     $('#cc-prev').onclick = () => { const d = parseISO(month+'-01'); d.setMonth(d.getMonth()-1); month = isoDate(d).slice(0,7); sel = ''; load(); };
@@ -2352,7 +2353,7 @@ VIEWS.chamcong = async el => {
       BL = {};
       if (d.set) {   // tính trễ / sớm / đã làm đơn theo đúng quy tắc trang toàn công ty
         const [yy, mm] = month.split('-').map(Number), last = new Date(yy, mm, 0).getDate();
-        const R2 = { ...d.set, from: month + '-01', to: month + '-' + pad(last), emps: [{ id: d.empId, name: '' }],
+        const R2 = { ...d.set, closed: d.pay ? { [d.empId]: [month] } : {}, from: month + '-01', to: month + '-' + pad(last), emps: [{ id: d.empId, name: '' }],
           rows: days.map(x => [x.date, d.empId, x.first ? x.first.time : '', x.last ? x.last.time : '', x.scans.length, x.edit || null]) };
         R2.gioVao = attHM(R2.gioVao) || '08:00'; R2.gioRa = attHM(R2.gioRa) || '17:00';
         attBuild(R2).forEach(x => BL[x.day] = x);
@@ -2360,8 +2361,10 @@ VIEWS.chamcong = async el => {
       const L = Object.values(BL), cnt = f => L.filter(x => x.flags.includes(f)).length, nod = L.filter(x => x.miss.length).length;
       { const al = $('#cc-al'); if (al) { al.innerHTML = ''; const ml = L.map(x => ({ day: x.day, miss: (x.miss || []).filter(f => x.day < isoDate(new Date()) || f === 'late'), ci: x.ci || '', co: x.co || '' })).filter(x => x.miss.length && x.day <= isoDate(new Date())).sort((a, b) => a.day < b.day ? -1 : 1);
         if (ml.length && d.empId === S.user.id && d.set && d.set.dtAt) al.appendChild(missAlarm(ml)); else al.style.display = 'none'; if (ml.length && d.empId === S.user.id) al.style.display = ''; } }
+      $('#cc-pay').innerHTML = d.pay ? `<div class="note ok" style="margin-bottom:10px">${ic('check')}<div style="min-width:0;flex:1"><b data-noi18n>${L2(`Tháng ${mmyy(month + '-01')} đã chốt lương — số liệu chính thức theo bảng lương kế toán`, `${mmyy(month + '-01')} 급여 확정 — 회계팀 급여대장 기준 공식 수치`)}</b>
+        <div class="small muted" data-noi18n>${L2('Trễ / sớm / OT từng ngày bên dưới chỉ để tham khảo; nếu khác, số của kế toán là số đúng.', '아래 일별 지각·조퇴·OT는 참고용이며, 차이가 있으면 회계팀 수치가 기준입니다.')}</div>${payTable([d.pay])}</div></div>` : '';
       $('#cc-fl').innerHTML = L.length ? `<span class="muted">Tháng này:</span> <span class="pill ${cnt('late') ? 'warn' : ''}">Đi trễ ${cnt('late')}</span><span class="pill ${cnt('early') ? 'warn' : ''}">Về sớm ${cnt('early')}</span><span class="pill">Quên chấm công ${cnt('noin') + cnt('noout')}</span>`
-        + (d.set && d.set.dtAt ? (nod ? `<span class="pill bad">${ic('info')}${nod} ngày chưa làm đơn</span>` : '<span class="pill ok">Đã đủ đơn</span>') + `<span class="small muted">· đơn từ cập nhật ${esc(d.set.dtAt.slice(11, 16) + ' ' + vnDate(d.set.dtAt.slice(0, 10)))}</span>` : '') : '';
+        + (d.pay ? paidPill() : d.set && d.set.dtAt ? (nod ? `<span class="pill bad">${ic('info')}${nod} ngày chưa làm đơn</span>` : '<span class="pill ok">Đã đủ đơn</span>') + `<span class="small muted">· đơn từ cập nhật ${esc(d.set.dtAt.slice(11, 16) + ' ' + vnDate(d.set.dtAt.slice(0, 10)))}</span>` : '') : '';
       countUp($('#cc-sum'));
       paint();
     };
@@ -2432,7 +2435,7 @@ VIEWS.chamcong = async el => {
         <div class="card-b"><div class="row" id="ca-pick" style="justify-content:center;gap:10px;flex-wrap:wrap"></div>
           <div class="small muted" style="text-align:center;margin-top:10px" id="ca-rule"></div></div></div>
       <div id="ca-sum" class="ca-grid">${[1,2,3,4,5,6].map(() => '<div class="sk" style="height:96px;border-radius:20px"></div>').join('')}</div>
-      <div class="card"><div class="card-h"><h3 id="ca-lt">Chi tiết</h3><span class="spacer"></span><button class="btn sm soft" id="ca-x">${ic('download')}Tải Excel</button></div><div id="ca-list">${skel(5,40)}</div></div></div>`;
+      <div class="card"><div class="card-h"><h3 id="ca-lt">Chi tiết</h3><span class="spacer"></span><button class="btn sm soft" id="ca-x">${ic('download')}Tải Excel</button></div><div id="ca-list">${skel(5,40)}</div></div><div id="ca-pay"></div></div>`;
     const pick = () => {
       $('#ca-pick').innerHTML = mode === 'day'
         ? `<button class="icon-btn" id="ca-p" aria-label="Ngày trước">${ic('chevL')}</button><input type="date" class="input" id="ca-d1" value="${d1}" style="width:auto"><button class="icon-btn" id="ca-n" aria-label="Ngày sau">${ic('chevR')}</button><button class="btn sm ghost" id="ca-t">Hôm nay</button>`
@@ -2471,11 +2474,14 @@ VIEWS.chamcong = async el => {
         <div class="v"><span>${tot}</span><small>người</small></div><div class="small muted">Có chấm công: ${present} người</div></div></button>` + KINDS.map(K => { const n = people(K.k), c = times(K.k); return `<button class="stat hu-${K.hue} ca-card ${filt === K.k ? 'on' : ''}" data-f="${K.k}"><div><div class="k">${esc(K.l)}</div>
         <div class="v"><span>${n}</span><small>người</small></div><div class="small muted">${tot ? Math.round(n / tot * 100) : 0}% / ${tot} người${one ? '' : ` · ${c} lượt`}</div></div></button>`; }).join('');
       const rows = LIST.filter(x => filt === 'all' || x.flags.includes(filt)).sort((a, b) => a.day === b.day ? (a.e.name < b.e.name ? -1 : 1) : (a.day < b.day ? 1 : -1));
+      { const P = []; R.emps.forEach(e => ((R.pays || {})[e.id] || []).forEach(o => P.push({ ...o, id: e.id, name: e.name })));
+        $('#ca-pay').innerHTML = P.length ? `<div class="card"><div class="card-h"><h3><span class="hi">${ic('check')}</span><span data-noi18n>${L2('Đã chốt lương — số theo bảng lương kế toán', '급여 확정 — 회계팀 급여대장 기준')}</span></h3>
+          <span class="small muted" data-noi18n>${L2('Số chính thức; trễ / sớm / OT từng ngày phía trên chỉ để tham khảo', '공식 수치 · 위 일별 데이터는 참고용')}</span></div>${payTable(P.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : a.month < b.month ? -1 : 1), true)}</div>` : ''; }
       $('#ca-lt').textContent = filt === 'all' ? `Chi tiết (${rows.length} dòng)` : `${(KINDS.find(k => k.k === filt) || {}).l} (${rows.length} lượt)`;
       $('#ca-list').innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ngày</th><th>Nhân viên</th><th>Bộ phận</th><th>Giờ vào</th><th>Giờ ra</th><th>Tổng giờ</th><th>Trạng thái</th>${R.canEdit ? '<th></th>' : ''}</tr></thead><tbody>
         ${rows.slice(0, 1500).map(x => `<tr><td class="tnum">${WD[parseISO(x.day).getDay()]} ${vnDate(x.day).slice(0, 5)}</td><td><b>${esc(x.e.name)}</b>${x.e.left ? ` <span class="pill">${L2('Đã nghỉ', '퇴사')}</span>` : ''}<div class="small muted">${esc(x.e.id)}</div></td><td class="small">${esc(x.e.dept)}${x.slot ? `<div><span class="pill brand" style="font-size:10.5px;padding:1px 7px;margin-top:3px">${ic('clock')}${esc(x.slot)}</span></div>` : ''}</td>
           <td class="tnum ${x.flags.includes('late') ? 'bad-t' : ''}">${x.mixed ? attTwo(x.evt.in, x.of.in) : x.ci ? x.ci.slice(0, 5) : '—'}</td><td class="tnum ${x.flags.includes('early') ? 'bad-t' : ''}">${x.mixed ? attTwo(x.evt.out, x.of.out) : x.co ? x.co.slice(0, 5) : '—'}</td><td class="tnum">${attHms(x.hrs) || '—'}</td>
-          <td>${x.flags.filter(f => LAB[f] && f !== 'off' && f !== 'holiday').map(f => `<span class="pill ${LAB[f][1]}">${LAB[f][0]}</span>`).join(' ')}${x.offTag ? ` <span class="pill brand" data-noi18n>${esc(x.offTag)}</span>` : ''}${dtNote(x)}${editNote(x.edit)}</td>${R.canEdit ? `<td><button class="btn sm ghost" data-ed="${esc(x.e.id)}|${x.day}">${ic('edit')}Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+          <td>${x.flags.filter(f => LAB[f] && f !== 'off' && f !== 'holiday').map(f => `<span class="pill ${LAB[f][1]}">${LAB[f][0]}</span>`).join(' ')}${x.offTag ? ` <span class="pill brand" data-noi18n>${esc(x.offTag)}</span>` : ''}${x.paid ? ' ' + paidPill() : ''}${dtNote(x)}${editNote(x.edit)}</td>${R.canEdit ? `<td><button class="btn sm ghost" data-ed="${esc(x.e.id)}|${x.day}">${ic('edit')}Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
         : `<div class="empty"><div class="ico">${ic('check')}</div><b>Không có dòng nào</b>Thử chọn mục khác hoặc ngày khác.</div>`;
     };
     $('#ca-list').onclick = e => { const b = e.target.closest('[data-ed]'); if (!b) return; const [id, day] = b.dataset.ed.split('|'); const x = LIST.find(y => y.e.id === id && y.day === day);
@@ -2530,7 +2536,7 @@ const attTwo = (ev, of) => `<div class="att-two"><span><i>Event</i>${esc(String(
 /** Ngày của chính mình còn thiếu đơn (trễ / sớm / quên quét / nghỉ) trong 1 tháng → [{ day, miss }] */
 async function attMyMissing(month){
   const d = await call('att.get', { month, empId: S.user.id });
-  if (!d.set || !d.set.dtAt) return [];
+  if (!d.set || !d.set.dtAt || d.pay) return [];   // tháng đã chốt lương → không nhắc nữa
   const RU = d.rule || null, nk = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().trim(), ED = d.edits || {};
   const all = d.days.concat(Object.keys(ED).filter(k => !d.days.some(x => x.date === k)).map(k => ({ date:k, scans:[] })));
   const fl = x => { const ok = x.scans.filter(s => s.ok);
@@ -2577,6 +2583,18 @@ const HOL_DEF = (() => { const out = {}; '2026-01-01 Tết Dương lịch | 신�
   for (let d = parseISO(m[1]), e = parseISO(m[2] || m[1]), g = 0; d <= e && g < 31; g++, d.setDate(d.getDate() + 1)) out[isoDate(d)] = { vi, ko }; }); return out; })();
 const holMap = R => (R && R.holidays && Object.keys(R.holidays).length ? R.holidays : null) || (S.links && S.links.holidays && Object.keys(S.links.holidays).length ? S.links.holidays : null) || HOL_DEF;
 const holLabel = h => LANG === 'ko' ? '공휴일: ' + (h.ko || h.vi) : 'Nghỉ lễ: ' + h.vi;
+/** Bảng số liệu tháng đã chốt theo bảng lương kế toán */
+const PAYF = [['cong', 'Công tính lương', '급여 산정 일수'], ['nghiPhep', 'Nghỉ phép', '연차'], ['nghiKL', 'Nghỉ không lương', '무급휴가'], ['nghiOm', 'Nghỉ ốm', '병가'], ['nghiLe', 'Nghỉ lễ', '공휴일'],
+  ['treSom', 'Giờ trễ/sớm/nghỉ bù', '지각/조퇴/대체휴무 시간'], ['otBu', 'OT bù (giờ)', 'OT 보상 (시간)'], ['ot150', 'OT 150%', 'OT 150%'], ['ot200', 'OT 200%', 'OT 200%'], ['ot300', 'OT 300%', 'OT 300%'],
+  ['phepCuoi', 'Phép còn lại', '잔여 연차'], ['otCuoi', 'Quỹ OT còn lại', '잔여 OT']];
+const payV = v => v == null || v === '' ? '—' : n2(v);
+function payTable(list, withName){
+  if (!list || !list.length) return '';
+  return `<div class="tbl-wrap"><table class="tbl pay-tbl" data-noi18n><thead><tr>${withName ? `<th>${L2('Nhân viên', '직원')}</th>` : ''}<th>${L2('Tháng', '월')}</th>${PAYF.map(f => `<th class="num">${L2(f[1], f[2])}</th>`).join('')}</tr></thead><tbody>
+    ${list.map(o => `<tr>${withName ? `<td><b>${esc(o.name || '')}</b><div class="small muted">${esc(o.id || '')}</div></td>` : ''}<td><b>${mmyy(o.month + '-01')}</b>${o.entity && o.entity.length ? `<div class="small muted">${esc(o.entity.join(', '))}</div>` : ''}</td>
+      ${PAYF.map(f => `<td class="num${/Cuoi$/.test(f[0]) ? ' strong' : ''}">${payV(o[f[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const paidPill = () => `<span class="pill ok" data-noi18n>${ic('check')}${L2('Đã chốt lương', '급여 확정')}</span>`;
 function attBuild(R){
   const wd = String(R.workDays).split(/[^0-9]+/).filter(Boolean).map(Number);
   const vao = attSecs(R.gioVao), ra = attSecs(R.gioRa), by = {};
@@ -2626,12 +2644,13 @@ function attBuild(R){
         if (b != null && b < Ra && !(isToday && now < Ra)) flags.push('early');   // hôm nay chưa tới giờ tan làm → chưa tính về sớm
         if ((!flags.length || flags.join() === 'event') && (ci || co)) flags.push('ok');
       }
-      const need = !!R.dtAt && flags.some(f => DT_NEED[f]), m = need ? dtMatch(dl, flags, fullOff) : { dts: [], miss: [] }, dts = m.dts, miss = m.miss;
+      const paid = ((R.closed || {})[e.id] || []).includes(day.slice(0, 7));   // tháng đã chốt lương → theo bảng kế toán, không nhắc làm đơn
+      const need = !paid && !!R.dtAt && flags.some(f => DT_NEED[f]), m = need ? dtMatch(dl, flags, fullOff) : { dts: [], miss: [] }, dts = m.dts, miss = m.miss;
       if (miss.length) flags.push('nodt');
       const offTag = hol ? holLabel(hol) : offs.length ? (amOff && pmOff ? 'Nghỉ cả ngày' : amOff ? 'Nghỉ buổi sáng' : pmOff ? 'Nghỉ buổi chiều' : 'Nghỉ phép') : '';
       const span = (x, y) => x != null && y != null && y > x ? y - x : 0;
       const hrsAll = mixed ? (span(ofA, ofB) + span(evA, evB)) || null : (a != null && b != null && b > a ? b - a : null);
-      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : fx ? (sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
+      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : fx ? (sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
     });
   });
   return out;
@@ -3230,6 +3249,20 @@ function balHist(d, kind){
     <tr class="bal-close"><td></td><td><b>${rows.some(h => h.future) ? L2('Còn lại (đã tính cả đơn sắp tới)', '잔액 (예정 신청 포함)') : L2('Còn lại hiện tại', '현재 잔액')}</b></td><td></td><td class="num"><b>${n2(v1)}</b> ${u}</td></tr>
   </tbody></table></div>`;
 }
+/** Admin / kế toán: hệ thống tính tháng đã chốt gần nhất ra bao nhiêu so với kế toán */
+function balDiffCard(f){
+  if (!f || f.err) return '';
+  if (f.noBase) return `<div class="note" data-noi18n>${ic('info')}<div>${L2(`Đối chiếu ${mmyy(f.month + '-01')}: chưa có bảng lương tháng trước đó nên chưa so được.`, `${mmyy(f.month + '-01')} 대조: 전월 급여대장이 없어 비교할 수 없습니다.`)}</div></div>`;
+  const row = (l, a, b, d, u) => `<tr><td>${l}</td><td class="num">${n2(a)}</td><td class="num"><b>${n2(b)}</b></td><td class="num ${d ? (d > 0 ? 'pos' : 'neg') : 'muted'}"><b>${d ? sgn(d) : '0'}</b> ${u}</td></tr>`;
+  const ok = !f.d.phep && !f.d.ot;
+  return `<div class="card" data-noi18n><div class="card-h"><h3><span class="hi">${ic('sliders')}</span>${L2(`Đối chiếu ${mmyy(f.month + '-01')}: hệ thống vs kế toán`, `${mmyy(f.month + '-01')} 대조: 시스템 vs 회계팀`)}</h3>
+    <span class="pill ${ok ? 'ok' : 'warn'}">${ok ? L2('Khớp', '일치') : L2('Có chênh lệch', '차이 있음')}</span><span class="spacer"></span><span class="small muted">${L2('Chỉ admin / kế toán thấy', '관리자·회계팀만 표시')}</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">${L2('Hệ thống tự tính', '시스템 계산')}</th><th class="num">${L2('Bảng kế toán', '회계팀')}</th><th class="num">${L2('Chênh lệch', '차이')}</th></tr></thead><tbody>
+      ${row(L2('Phép còn lại cuối tháng', '월말 잔여 연차'), f.sys.phep, f.acc.phep, f.d.phep, L2('ngày', '일'))}
+      ${row(L2('Quỹ OT còn lại cuối tháng', '월말 잔여 OT'), f.sys.ot, f.acc.ot, f.d.ot, L2('giờ', '시간'))}</tbody></table></div>
+    <div class="small muted" style="padding:8px 20px 14px">${L2(`Hệ thống tính từ đầu kỳ ${n2(f.base.phep)} ngày phép / ${n2(f.base.ot)} giờ OT (cuối tháng trước của kế toán): OT cộng ${n2(f.sys.otAdd)} giờ, OT trừ ${n2(-f.sys.otSub)} giờ, phép trừ ${n2(-f.sys.phepSub)} ngày. Chênh lệch dương = kế toán ghi nhiều hơn hệ thống.`,
+      `기초(회계팀 전월말) 연차 ${n2(f.base.phep)}일 / OT ${n2(f.base.ot)}시간부터 계산: OT 적립 ${n2(f.sys.otAdd)}시간, OT 차감 ${n2(-f.sys.otSub)}시간, 연차 차감 ${n2(-f.sys.phepSub)}일. 차이가 양수면 회계팀 수치가 시스템보다 많습니다.`)}</div></div>`;
+}
 const otxSt = x => (x.hasReq ? `<span class="pill info" style="margin-right:4px">${L2('Đã làm đơn', '신청 완료')}</span>` : '') + otxSt0(x);
 const otxSt0 = x => x.status === 'Đã xác nhận' ? `<span class="pill ok">${L2('Đã xác nhận', '확인 완료')}</span>` : x.status === 'Từ chối' ? `<span class="pill bad">${L2('Không xác nhận', '미확인')}</span>` : `<span class="pill warn">${L2('Chờ xác nhận', '확인 대기')}</span>`;
 const otxWork = x => `${x.from}–${x.to}${x.office ? L2(` (văn phòng ${x.office})`, ` (사무실 ${x.office})`) : ''} · ${n2(x.hours)} ${L2('giờ', '시간')}${x.lunch ? L2(' (đã trừ 1 giờ nghỉ trưa)', ' (점심 1시간 제외)') : ''}`;
@@ -3291,9 +3324,12 @@ VIEWS.phepot = async el => {
           <td class="num"><b>${n2(x.otOk != null ? x.otOk : x.ot)}</b> ${L2('giờ', '시간')}${x.wk ? ` × ${x.mul}<div class="small muted">= ${n2((x.otOk != null ? x.otOk : x.ot) * x.mul)} ${L2('giờ', '시간')}</div>` : ''}${x.otOk != null && x.otOk !== x.ot ? `<div class="small muted">${L2('tự tính', '자동')} ${n2(x.ot)}</div>` : ''}</td>
           <td>${otxSt(x)}${x.by ? `<div class="small muted">${esc(x.by)}${x.note ? ' · ' + esc(x.note) : ''}</div>` : ''}</td>
           <td>${mine && x.status === 'Đã xác nhận' && !x.hasReq ? `<button class="btn sm primary bo-don" data-i="${i}">${ic('file')}${L2('Làm đơn OT', 'OT 신청서 작성')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+      ${(d.months || []).length ? `<div class="card"><div class="card-h"><h3><span class="hi">${ic('check')}</span><span data-noi18n>${L2('Các tháng đã chốt — theo bảng lương kế toán', '확정된 월 — 회계팀 급여대장 기준')}</span></h3>
+        <span class="small muted" data-noi18n>${L2('Số chính thức. Số dư bên trên tính tiếp từ cuối kỳ tháng gần nhất.', '공식 수치이며, 위 잔액은 최근 확정월 기말 잔액부터 이어서 계산합니다.')}</span></div>${payTable(d.months)}</div>` : ''}
+      ${balDiffCard(d.diff)}
       <div class="card"><div class="card-h"><h3><span class="hi">${ic('plane')}</span>Lịch sử phép</h3></div>${balHist(d, 'phep')}</div>
       <div class="card"><div class="card-h"><h3><span class="hi">${ic('moonclock')}</span>Lịch sử OT</h3></div>${balHist(d, 'ot')}</div>
-      <div class="small muted">${L2('Số liệu chỉ để xem & đối chiếu — số chính thức theo bảng lương do kế toán chốt. Đơn đã huỷ / không duyệt không được tính.', '조회·대조용 수치이며, 공식 수치는 회계팀이 확정한 급여대장을 따릅니다. 취소/반려된 신청서는 계산에서 제외됩니다.')}</div>
+      <div class="small muted">${L2('Tháng nào kế toán đã upload bảng lương thì lấy đúng số của kế toán; các tháng sau đó hệ thống tính tạm từ đơn từ và chấm công cho tới khi kế toán chốt. Đơn đã huỷ / không duyệt không được tính.', '회계팀이 급여대장을 올린 월은 회계팀 수치를 그대로 사용하고, 그 이후 월은 회계팀 확정 전까지 신청서·출퇴근 기록으로 임시 계산합니다. 취소/반려된 신청서는 계산에서 제외됩니다.')}</div>
     </div>`;
     if (back) $('#bo-back', b).onclick = back;
     const adj = $('#bo-adj', b); if (adj) adj.onclick = () => balAdjModal(d, r => { r.canAdj = d.canAdj; r.canList = d.canList; r.otxMgr = d.otxMgr; cache[id] = r; detail(id, back); });
