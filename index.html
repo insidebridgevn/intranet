@@ -3255,6 +3255,8 @@ function balLine(h){
         calc = h.cf === 'Đã xác nhận' ? L2(`đăng ký ${n2(h.req)} giờ, quản lý event xác nhận ${n2(h.otOk)} giờ → ${n2(h.used)}${mt} = ${n2(h.used * h.mul)} giờ`, `신청 ${n2(h.req)}시간, 이벤트 매니저 확인 ${n2(h.otOk)}시간 → ${n2(h.used)}${mt} = ${n2(h.used * h.mul)}시간`)
           : h.cf === 'Từ chối' ? L2(`đăng ký ${n2(h.req)} giờ — quản lý event không xác nhận → 0`, `신청 ${n2(h.req)}시간 — 이벤트 매니저 미확인 처리 → 0`)
           : L2(`đăng ký ${n2(h.req)} giờ — chờ quản lý event xác nhận → chưa cộng`, `신청 ${n2(h.req)}시간 — 이벤트 매니저 확인 대기 → 미반영`);
+      } else if (h.t7) {
+        calc = L2(`đăng ký ${n2(h.req)} giờ — thứ 7 là lịch làm việc của bạn, không cộng OT → 0`, `신청 ${n2(h.req)}시간 — 토요일은 정규 근무일이므로 OT 미적립 → 0`);
       } else if (h.mul > 1) {
         const mulTxt = h.mul === 3 ? L2(`ngày lễ${h.hol ? ' ' + h.hol : ''} ×3`, `공휴일${h.holKo ? ' ' + h.holKo : ''} ×3`) : h.mul === 1.5 ? L2('T7 ×1.5', '토요일 ×1.5') : L2('CN ×2', '일요일 ×2');
         calc = h.future ? L2(`đăng ký ${n2(h.req)} giờ — chờ có chấm công thực tế (${mulTxt})`, `신청 ${n2(h.req)}시간 — 실제 출퇴근 기록 대기 (${mulTxt})`)
