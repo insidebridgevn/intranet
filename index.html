@@ -388,6 +388,9 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .mt-tag{margin-left:auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
 .mt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.mt-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.mt-row svg{width:17px;height:17px;color:var(--muted)}.mt-row input{width:17px;height:17px;accent-color:var(--brand,#f26b2b)}.mt-all{border-color:var(--warn);background:var(--warn-bg)}
 .tbl .num{text-align:right;white-space:nowrap}.tbl td.pos{color:var(--ok);font-weight:700}.tbl td.neg{color:var(--bad,#c0392b);font-weight:700}.tbl tr.clk{cursor:pointer}.tbl tr.clk:hover td{background:var(--surface-2,rgba(0,0,0,.03))}
+.onl{display:flex;gap:16px;align-items:center;padding:18px 20px;flex-wrap:wrap}.onl-ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--brand-soft,#FFE9DC);color:var(--brand,#F26B3A);flex:none}.onl-ic svg{width:24px;height:24px}
+.onl-t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px}.onl-t>b{font-size:16px}.onl-t>span{color:var(--muted);font-size:13px}.onl-st{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.onl-b .btn{min-width:150px;justify-content:center}
+@media (max-width:640px){.onl-b{width:100%}.onl-b .btn{width:100%}}
 .pay-tbl th,.pay-tbl td{white-space:nowrap;font-size:12.5px}.pay-tbl td.strong{font-weight:700;color:var(--text)}.note .pay-tbl{margin-top:8px;background:var(--surface);border-radius:10px}
 .bal-tbl tr.bal-open td,.bal-tbl tr.bal-close td{background:var(--surface-2,rgba(0,0,0,.03))}.bal-tbl tr.bal-future td{opacity:.6}.bal-stats .stat .v{font-size:30px}
 .tbl tbody tr:hover{background:var(--surface-2)}
@@ -909,7 +912,7 @@ const KO = {
 'Ngày có quét':'출근 일수','Trung bình mỗi ngày':'일 평균','Vào sớm nhất':'가장 이른 출근','Ngày thiếu giờ ra':'퇴근 누락일','ngày':'일','giờ':'시간','làm đơn →':'신청하기 →',
 'Lịch':'달력','Biểu đồ':'차트','Danh sách':'목록','Xem chấm công của':'조회 대상','Ngày':'날짜','Giờ vào':'출근','Giờ ra':'퇴근','Số lượt':'횟수','thẻ từ':'카드',
 'Chưa có dữ liệu tháng này':'이번 달 데이터 없음','Dữ liệu từ khóa cửa sẽ xuất hiện sau lần cập nhật tiếp theo.':'다음 업데이트 후 도어락 기록이 표시됩니다.','Chưa có lần cập nhật nào':'아직 업데이트 없음',
-'Mở khóa bằng thẻ từ':'카드로 열림','Mở khóa bằng Vân tay':'지문으로 열림','Mở khóa với mã':'비밀번호로 열림','Thất bại':'실패','Làm đơn quên chấm công':'출퇴근 누락 신청',
+'Mở khóa bằng thẻ từ':'카드로 열림','T7 tự do':'토 자유출퇴근','Chấm công online – vào ca':'온라인 출근','Chấm công online – kết thúc ca':'온라인 퇴근','Mở khóa bằng Vân tay':'지문으로 열림','Mở khóa với mã':'비밀번호로 열림','Thất bại':'실패','Làm đơn quên chấm công':'출퇴근 누락 신청',
 'Tải file từ lock.ttlock.com':'lock.ttlock.com 파일 업로드','Vào lock.ttlock.com, chọn khóa, mở tab':'lock.ttlock.com에서 도어락을 선택하고 탭 열기:',', chọn khoảng ngày (nửa tháng hoặc cả tháng).':'를 눌러 기간(반 달 또는 한 달)을 선택하세요.',
 'Kéo file .xls vào ô bên dưới. Tải trùng file không sao, hệ thống tự bỏ dòng trùng.':'.xls 파일을 아래에 끌어다 놓으세요. 중복 업로드해도 중복 행은 자동 제외됩니다.','Tên khóa':'도어락 이름',
 'Chọn hoặc kéo file vào đây':'파일을 선택하거나 끌어다 놓으세요','record.xls xuất từ TTLock':'TTLock에서 내보낸 record.xls','Tải lên & phân bổ cho nhân viên':'업로드 후 직원별 배분',
@@ -1779,6 +1782,7 @@ VIEWS.home = async el => {
     hb.innerHTML = `${ic('info')}<div><b>${d.hrAlerts.length} nhân sự sắp hết hạn hợp đồng</b><div class="small">${d.hrAlerts.slice(0, 5).map(x => esc(x.name) + ' (' + esc(dLeft(x.daysLeft)).toLowerCase() + ')').join(' · ')} — bấm để xem và lên lịch review</div></div>`;
     const bento = el.querySelector('.bento');   // chỉ 1 thông báo: xoá cái cũ nếu trang chủ được vẽ lại
     if (bento && el.isConnected) { bento.querySelectorAll('.hr-alarm').forEach(x => x.remove()); bento.insertBefore(hb, bento.children[1] || null); } }
+  { const bo = el.querySelector('.bento'); if (bo) onlineCard(bo); }   // ca thứ 7 làm WFH: nút chấm công online
   (async () => {   // đỏ: ngày của mình chưa làm đơn (tháng này; đầu tháng xem cả tháng trước)
     try {
       const n = new Date(), ms = [`${n.getFullYear()}-${pad(n.getMonth() + 1)}`];
@@ -2282,8 +2286,8 @@ VIEWS.chamcong = async el => {
     const typeShort = t => vi(t).replace('Mở khóa bằng ', '').replace('Mở khóa với ', '');
     const PRE = { late:'tre', early:'tre', noin:'quen', noout:'quen', absent:'nghi' };
     const statusHtml = (iso, mine) => { const b = BL[iso]; if (!b) return '';
-      const pills = b.flags.filter(f => f !== 'nodt' && f !== 'ok' && f !== 'off' && f !== 'event' && f !== 'holiday').map(f => `<span class="pill ${f === 'absent' ? '' : 'warn'}">${esc(({ late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu' })[f])}</span>`).join(' ');
-      const ok = b.flags.includes('ok') ? '<span class="pill ok">Đúng giờ</span>' : '';
+      const pills = b.flags.filter(f => f !== 'nodt' && f !== 'ok' && f !== 'off' && f !== 'event' && f !== 'holiday' && f !== 'free').map(f => `<span class="pill ${f === 'absent' ? '' : 'warn'}">${esc(({ late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu' })[f])}</span>`).join(' ');
+      const ok = b.flags.includes('ok') ? '<span class="pill ok">Đúng giờ</span>' : b.flags.includes('free') ? `<span class="pill ok" data-noi18n>${L2('T7 tự do', '토 자유출퇴근')}</span>` : '';
       const btn = mine && b.miss.length ? ` <button class="btn sm soft" data-pre="${PRE[b.miss[0]]}">${ic('file')}Làm đơn</button>` : '';
       const evh = (b.ev || []).map(e => `<div class="att-ev">${ic('mapPin')}<div><b data-noi18n>${esc(LANG === 'ko' && e.evKo ? e.evKo : e.ev)}</b> · <span>${esc(tr(e.type + ' ' + e.start + '–' + e.end))}</span> · <span>${esc(tr(e.role))}</span><br>Check-in ${esc(e.in || '—')} · Check-out ${esc(e.out || '—')} · <span class="pill ${e.status === 'Đã xác nhận' ? 'ok' : e.status === 'Từ chối' ? 'bad' : 'warn'}">${esc(e.status || 'Chờ xác nhận')}</span></div></div>`).join('');
       return `<div style="margin:2px 0 8px">${evh}${ok}${pills}${b.offTag ? ` <span class="pill brand" data-noi18n>${esc(b.offTag)}</span>` : ''}${b.slot && b.slot !== 'Linh hoạt' ? ` <span class="pill">${ic('clock')}${esc(b.slot)}</span>` : ''}${dtNote(b)}${btn}</div>`; };
@@ -2335,7 +2339,7 @@ VIEWS.chamcong = async el => {
         return { ...r0, edit: ed, first: ed.in ? { time: ed.in, type: 'Đã sửa tay', ok: true, lock: '' } : r0.first, last: ed.out ? { time: ed.out, type: 'Đã sửa tay', ok: true, lock: '' } : r0.last }; });
       function dayFirstLast(x){ const ok = x.scans.filter(s => s.ok);
         if (RU && x.date >= RU.vanTayTu) {   // từ ngày áp dụng: vào = vân tay ở cổng ngoài, ra = vân tay ở cổng trong
-          const fp = ok.filter(s => /VAN TAY/.test(nk(s.type)));
+          const fp = ok.filter(s => /VAN TAY|ONLINE/.test(nk(s.type)));
           const ins = fp.filter(s => nk(s.lock) === nk(RU.khoaVao)), outs = fp.filter(s => nk(s.lock) === nk(RU.khoaRa));
           return { ...x, first: ins[0] || null, last: outs.length ? outs[outs.length - 1] : null };
         }
@@ -2461,7 +2465,7 @@ VIEWS.chamcong = async el => {
     const KINDS = [
       { k:'ok', l:'Đúng giờ', hue:'mint' }, { k:'late', l:'Đi trễ', hue:'peach' }, { k:'early', l:'Về sớm', hue:'peach' },
       { k:'noin', l:'Quên check-in', hue:'rose' }, { k:'noout', l:'Quên check-out', hue:'rose' }, { k:'absent', l:'Không có dữ liệu', hue:'sky' }, { k:'nodt', l:'Chưa làm đơn', hue:'rose' } ];
-    const LAB = { ok:['Đúng giờ','ok'], late:['Đi trễ','warn'], early:['Về sớm','warn'], noin:['Quên check-in','bad'], noout:['Quên check-out','bad'], absent:['Không có dữ liệu',''], off:['Nghỉ phép','brand'], event:['Làm event','info'], holiday:['Nghỉ lễ','brand'] };
+    const LAB = { ok:['Đúng giờ','ok'], late:['Đi trễ','warn'], early:['Về sớm','warn'], noin:['Quên check-in','bad'], noout:['Quên check-out','bad'], absent:['Không có dữ liệu',''], off:['Nghỉ phép','brand'], event:['Làm event','info'], holiday:['Nghỉ lễ','brand'], free:['T7 tự do','ok'] };
     const paint = () => {
       const people = k => new Set(LIST.filter(x => x.flags.includes(k)).map(x => x.e.id)).size;
       const times = k => LIST.filter(x => x.flags.includes(k)).length;
@@ -2540,7 +2544,7 @@ async function attMyMissing(month){
   const RU = d.rule || null, nk = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().trim(), ED = d.edits || {};
   const all = d.days.concat(Object.keys(ED).filter(k => !d.days.some(x => x.date === k)).map(k => ({ date:k, scans:[] })));
   const fl = x => { const ok = x.scans.filter(s => s.ok);
-    if (RU && x.date >= RU.vanTayTu) { const fp = ok.filter(s => /VAN TAY/.test(nk(s.type))), ins = fp.filter(s => nk(s.lock) === nk(RU.khoaVao)), outs = fp.filter(s => nk(s.lock) === nk(RU.khoaRa)); return { first: ins[0] || null, last: outs.length ? outs[outs.length - 1] : null }; }
+    if (RU && x.date >= RU.vanTayTu) { const fp = ok.filter(s => /VAN TAY|ONLINE/.test(nk(s.type))), ins = fp.filter(s => nk(s.lock) === nk(RU.khoaVao)), outs = fp.filter(s => nk(s.lock) === nk(RU.khoaRa)); return { first: ins[0] || null, last: outs.length ? outs[outs.length - 1] : null }; }
     return { first: ok[0], last: ok.length > 1 ? ok[ok.length - 1] : null }; };
   const rows = all.map(x => { const f = fl(x), ed = ED[x.date]; const a = ed && ed.in ? ed.in : f.first ? f.first.time : '', b = ed && ed.out ? ed.out : f.last ? f.last.time : ''; return [x.date, d.empId, a, b, x.scans.length, ed || null]; });
   const [yy, mm] = month.split('-').map(Number), last = new Date(yy, mm, 0).getDate();
@@ -2570,6 +2574,28 @@ function missForm(x, f){
 }
 const DT_NM_KO = { late:'지각', early:'조퇴', noin:'출근 체크 누락', noout:'퇴근 체크 누락', absent:'결근' };
 const missTxt = list => list.map(x => `${x.day.slice(8, 10)}/${x.day.slice(5, 7)} (${x.miss.map(f => L2(DT_NM[f], DT_NM_KO[f])).join(', ')})`).join(' · ');
+/** Chấm công online (WFH) – nút Vào ca / Kết thúc ca, giờ lấy theo máy chủ */
+async function onlineCard(bento){
+  if (!S.links || !S.links.online || new Date().getDay() !== 6) return;
+  let st; try { st = await call0('att.online', { kind: 'get' }); } catch (e) { return; }
+  if (!st || !st.allow || !bento.isConnected) return;
+  bento.querySelectorAll('.onl-card').forEach(x => x.remove());
+  const el = document.createElement('section'); el.className = 'card b12 onl-card';
+  const draw = () => {
+    const done = st.in && st.out;
+    el.innerHTML = `<div class="onl" data-noi18n><div class="onl-ic">${ic('fingerprint')}</div>
+      <div class="onl-t"><b>${L2('Chấm công online · ca thứ 7', '온라인 출퇴근 · 토요일 근무')}</b>
+        <span>${L2('Ca của bạn', '근무 시간')} <b>${esc(st.shift.replace('-', ' – '))}</b> · ${L2('làm việc tại nhà (WFH), bấm nút thay cho quét vân tay. Giờ ghi nhận theo máy chủ.', '재택근무: 지문 대신 버튼을 눌러 주세요. 서버 시간 기준으로 기록됩니다.')}</span>
+        <div class="onl-st"><span class="pill ${st.in ? 'ok' : ''}">${L2('Vào ca', '출근')}: <b>${esc(st.in || '—')}</b></span><span class="pill ${st.out ? 'ok' : ''}">${L2('Kết thúc ca', '퇴근')}: <b>${esc(st.out || '—')}</b></span></div></div>
+      <div class="onl-b">${!st.in ? `<button class="btn primary" data-k="in">${ic('check')}${L2('Vào ca', '출근하기')}</button>` : `<button class="btn ${done ? 'soft' : 'primary'}" data-k="out">${ic('logout')}${done ? L2('Cập nhật giờ kết thúc', '퇴근 시간 다시 기록') : L2('Kết thúc ca', '퇴근하기')}</button>`}</div></div>`;
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+      const btn = b; busy(btn, true, L2('Đang ghi…', '기록 중…'));
+      try { st = await call0('att.online', { kind: b.dataset.k, ua: navigator.userAgent }); toast(b.dataset.k === 'in' ? L2('Đã vào ca lúc ', '출근 기록: ') + st.in : L2('Đã kết thúc ca lúc ', '퇴근 기록: ') + st.out); draw(); }
+      catch (er) { toast(er.message, 'err'); busy(btn, false); }
+    });
+  };
+  draw(); bento.insertBefore(el, bento.children[1] || null);
+}
 function missAlarm(list, onPage){
   const box = document.createElement('section'); box.className = 'hr-alarm dt-alarm clk'; box.setAttribute('data-noi18n', '');
   box.innerHTML = `${ic('info')}<div style="flex:1;min-width:0"><b>${L2(`Bạn còn ${list.length} ngày đi trễ / về sớm / nghỉ chưa làm đơn`, `미신청 지각·조퇴·결근 ${list.length}일이 있습니다`)}</b>
@@ -2600,6 +2626,7 @@ function attBuild(R){
   const vao = attSecs(R.gioVao), ra = attSecs(R.gioRa), by = {};
   const chieu = attSecs(R.gioChieu || '13:30'), trua = attSecs(R.gioTrua || '12:00');
   const slots = attSlots(R.flexSlots), flex = new Set(slots.length ? (R.flexIds || []) : []), som = (Number(R.flexEarly) || 0) * 60;
+  const t7Free = new Set(R.t7Free || []), t7Ca = R.t7Ca || {};   // thứ 7: kho chấm công tự do · người có ca riêng (vd sáng T7 WFH)
   R.rows.forEach(r => by[r[1] + '|' + r[0]] = r);
   const days = [];
   for (const d = parseISO(R.from); isoDate(d) <= R.to && isoDate(d) <= R.today; d.setDate(d.getDate() + 1)) days.push(isoDate(d));
@@ -2608,7 +2635,8 @@ function attBuild(R){
     const dow = parseISO(day).getDay() || 7, work = wd.includes(dow), isToday = day === R.today;
     R.emps.forEach(e => {
       if (e.left && e.last && day > e.last) return;   // NV đã nghỉ: không tính các ngày sau lần quét cuối
-      const key = e.id + '|' + day, r = by[key], fx = flex.has(e.id), dl = R.dtAt ? (R.dt || {})[key] || [] : [];
+      const sat = dow === 6, free = sat && t7Free.has(e.id), ca7 = sat && !free ? t7Ca[e.id] : null, workE = work || !!ca7;
+      const key = e.id + '|' + day, r = by[key], fx = flex.has(e.id) && !ca7, dl = R.dtAt ? (R.dt || {})[key] || [] : [];
       const offs = dl.filter(d => d.t === 'nghi'), offK = offs.map(d => dtNorm(d.k));
       const amOff = offK.some(k => /SANG/.test(k)), pmOff = offK.some(k => /CHIEU/.test(k)), fullOff = offs.length > 0 && !amOff && !pmOff;
       const evd = (R.ev || {})[key] || null;
@@ -2621,18 +2649,19 @@ function attBuild(R){
       const evV = evOk.length ? evMin(evOk.map(x => attSecs(x.start))) : null, evR = evOk.length ? evMax(evOk.map(x => { const s1 = attSecs(x.start), e1 = attSecs(x.end); return e1 <= s1 ? e1 + 86400 : e1; })) : null;
       const ofA = r ? attSecs(r[2]) : null, ofB = r ? attSecs(r[3]) : null;
       const sl = fx ? attPickSlot(slots, ofA, som) : null;
-      let V = sl ? sl.i : vao, Ra = sl ? sl.o : ra, a = ofA, b = ofB;
+      let V = ca7 ? attSecs(ca7.i) : sl ? sl.i : vao, Ra = ca7 ? attSecs(ca7.o) : sl ? sl.o : ra, a = ofA, b = ofB;
       if (evOk.length && (a == null || (evA != null && evA <= a))) { a = evA; V = evV; }   // vào: tính theo nơi đến trước
       if (evOk.length && (b == null || (evB != null && evB >= b))) { b = evB; Ra = evR; }   // ra: tính theo nơi về sau
       const hm = n => n == null ? '' : `${pad(Math.floor(n / 3600) % 24)}:${pad(Math.floor(n % 3600 / 60))}:00`;
       const ci = a != null ? hm(a) : (r ? r[2] : ''), co = b != null ? hm(b) : (r ? r[3] : ''), flags = [];
       if (amOff) V = Math.max(V, chieu);   // nghỉ buổi sáng → vào trước giờ bắt đầu buổi chiều không tính trễ
       if (pmOff) Ra = Math.min(Ra, trua);  // nghỉ buổi chiều → ra từ giờ hết buổi sáng không tính về sớm
-      const lastV = amOff ? V : fx ? slots[slots.length - 1].i : vao;
+      const lastV = amOff ? V : ca7 ? V : fx ? slots[slots.length - 1].i : vao;
       const hol = holMap(R)[day];
       if (hol && !r && !evOk.length) { out.push({ day, e, ci: '', co: '', hrs: null, flags: ['holiday'], mixed: false, of: null, evt: null, edit: null, slot: '', need: false, dts: [], miss: [], offTag: holLabel(hol), hol, ev: evd, evTimes: false }); return; }
-      if (!r && (!work || (isToday && now < lastV))) return;
-      if (!r && fullOff) flags.push('off');
+      if (!r && (!workE || free || (isToday && now < lastV))) return;
+      if (free) flags.push('free');   // T7 tự do: có quét thì ghi nhận giờ, không tính trễ / sớm / quên
+      else if (!r && fullOff) flags.push('off');
       else if (!r && evd && !evOk.length) flags.push('event');   // có chấm công event nhưng quản lý chưa xác nhận
       else if (!r && !evOk.length) flags.push('absent');
       else if (hol) { flags.push('holiday'); if (evOk.length) flags.push('event'); }   // đi làm ngày lễ: không tính trễ / sớm
@@ -2650,14 +2679,14 @@ function attBuild(R){
       const offTag = hol ? holLabel(hol) : offs.length ? (amOff && pmOff ? 'Nghỉ cả ngày' : amOff ? 'Nghỉ buổi sáng' : pmOff ? 'Nghỉ buổi chiều' : 'Nghỉ phép') : '';
       const span = (x, y) => x != null && y != null && y > x ? y - x : 0;
       const hrsAll = mixed ? (span(ofA, ofB) + span(evA, evB)) || null : (a != null && b != null && b > a ? b - a : null);
-      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : fx ? (sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
+      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? L2('T7 tự do', '토 자유출퇴근') : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
     });
   });
   return out;
 }
 function exportAtt(R, LIST){
   const per = `${vnDate(R.from)} ~ ${vnDate(R.to)}`;
-  const nm = { ok:'Đúng giờ', late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu', off:'Nghỉ phép', event:'Làm event' };
+  const nm = { ok:'Đúng giờ', late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu', off:'Nghỉ phép', event:'Làm event', free:'T7 tự do', holiday:'Nghỉ lễ' };
   const daySheet = [['IBVN – Tình trạng chấm công theo kỳ'], ['Kỳ', per],
     ['Giờ vào = quét sớm nhất ở ' + R.khoaVao + '; giờ ra = quét trễ nhất ở ' + R.khoaRa + '; trễ sau ' + R.gioVao + ', về sớm trước ' + R.gioRa], [],
     ['Ngày', 'Mã nhân viên', 'Họ và tên', 'Chức vụ', 'Bộ phận', 'Khung giờ', 'Giờ vào làm', 'Giờ tan làm', 'Tổng giờ', 'Trạng thái', 'Đơn từ', 'Ghi chú sửa giờ']];
