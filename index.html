@@ -912,7 +912,7 @@ const KO = {
 'Ngày có quét':'출근 일수','Trung bình mỗi ngày':'일 평균','Vào sớm nhất':'가장 이른 출근','Ngày thiếu giờ ra':'퇴근 누락일','ngày':'일','giờ':'시간','làm đơn →':'신청하기 →',
 'Lịch':'달력','Biểu đồ':'차트','Danh sách':'목록','Xem chấm công của':'조회 대상','Ngày':'날짜','Giờ vào':'출근','Giờ ra':'퇴근','Số lượt':'횟수','thẻ từ':'카드',
 'Chưa có dữ liệu tháng này':'이번 달 데이터 없음','Dữ liệu từ khóa cửa sẽ xuất hiện sau lần cập nhật tiếp theo.':'다음 업데이트 후 도어락 기록이 표시됩니다.','Chưa có lần cập nhật nào':'아직 업데이트 없음',
-'Mở khóa bằng thẻ từ':'카드로 열림','T7 tự do':'토 자유출퇴근','Chấm công online – vào ca':'온라인 출근','Chấm công online – kết thúc ca':'온라인 퇴근','Mở khóa bằng Vân tay':'지문으로 열림','Mở khóa với mã':'비밀번호로 열림','Thất bại':'실패','Làm đơn quên chấm công':'출퇴근 누락 신청',
+'Mở khóa bằng thẻ từ':'카드로 열림','T7 tự do':'토 자유출퇴근','Tự do':'자유출퇴근','Chấm công tự do':'자유출퇴근','Chấm công online – vào ca':'온라인 출근','Chấm công online – kết thúc ca':'온라인 퇴근','Mở khóa bằng Vân tay':'지문으로 열림','Mở khóa với mã':'비밀번호로 열림','Thất bại':'실패','Làm đơn quên chấm công':'출퇴근 누락 신청',
 'Tải file từ lock.ttlock.com':'lock.ttlock.com 파일 업로드','Vào lock.ttlock.com, chọn khóa, mở tab':'lock.ttlock.com에서 도어락을 선택하고 탭 열기:',', chọn khoảng ngày (nửa tháng hoặc cả tháng).':'를 눌러 기간(반 달 또는 한 달)을 선택하세요.',
 'Kéo file .xls vào ô bên dưới. Tải trùng file không sao, hệ thống tự bỏ dòng trùng.':'.xls 파일을 아래에 끌어다 놓으세요. 중복 업로드해도 중복 행은 자동 제외됩니다.','Tên khóa':'도어락 이름',
 'Chọn hoặc kéo file vào đây':'파일을 선택하거나 끌어다 놓으세요','record.xls xuất từ TTLock':'TTLock에서 내보낸 record.xls','Tải lên & phân bổ cho nhân viên':'업로드 후 직원별 배분',
@@ -2287,7 +2287,7 @@ VIEWS.chamcong = async el => {
     const PRE = { late:'tre', early:'tre', noin:'quen', noout:'quen', absent:'nghi' };
     const statusHtml = (iso, mine) => { const b = BL[iso]; if (!b) return '';
       const pills = b.flags.filter(f => f !== 'nodt' && f !== 'ok' && f !== 'off' && f !== 'event' && f !== 'holiday' && f !== 'free').map(f => `<span class="pill ${f === 'absent' ? '' : 'warn'}">${esc(({ late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu' })[f])}</span>`).join(' ');
-      const ok = b.flags.includes('ok') ? '<span class="pill ok">Đúng giờ</span>' : b.flags.includes('free') ? `<span class="pill ok" data-noi18n>${L2('T7 tự do', '토 자유출퇴근')}</span>` : '';
+      const ok = b.flags.includes('ok') ? '<span class="pill ok">Đúng giờ</span>' : b.flags.includes('free') ? `<span class="pill ok" data-noi18n>${L2('Chấm công tự do', '자유출퇴근')}</span>` : '';
       const btn = mine && b.miss.length ? ` <button class="btn sm soft" data-pre="${PRE[b.miss[0]]}">${ic('file')}Làm đơn</button>` : '';
       const evh = (b.ev || []).map(e => `<div class="att-ev">${ic('mapPin')}<div><b data-noi18n>${esc(LANG === 'ko' && e.evKo ? e.evKo : e.ev)}</b> · <span>${esc(tr(e.type + ' ' + e.start + '–' + e.end))}</span> · <span>${esc(tr(e.role))}</span><br>Check-in ${esc(e.in || '—')} · Check-out ${esc(e.out || '—')} · <span class="pill ${e.status === 'Đã xác nhận' ? 'ok' : e.status === 'Từ chối' ? 'bad' : 'warn'}">${esc(e.status || 'Chờ xác nhận')}</span></div></div>`).join('');
       return `<div style="margin:2px 0 8px">${evh}${ok}${pills}${b.offTag ? ` <span class="pill brand" data-noi18n>${esc(b.offTag)}</span>` : ''}${b.slot && b.slot !== 'Linh hoạt' ? ` <span class="pill">${ic('clock')}${esc(b.slot)}</span>` : ''}${dtNote(b)}${btn}</div>`; };
@@ -2465,12 +2465,12 @@ VIEWS.chamcong = async el => {
     const KINDS = [
       { k:'ok', l:'Đúng giờ', hue:'mint' }, { k:'late', l:'Đi trễ', hue:'peach' }, { k:'early', l:'Về sớm', hue:'peach' },
       { k:'noin', l:'Quên check-in', hue:'rose' }, { k:'noout', l:'Quên check-out', hue:'rose' }, { k:'absent', l:'Không có dữ liệu', hue:'sky' }, { k:'nodt', l:'Chưa làm đơn', hue:'rose' } ];
-    const LAB = { ok:['Đúng giờ','ok'], late:['Đi trễ','warn'], early:['Về sớm','warn'], noin:['Quên check-in','bad'], noout:['Quên check-out','bad'], absent:['Không có dữ liệu',''], off:['Nghỉ phép','brand'], event:['Làm event','info'], holiday:['Nghỉ lễ','brand'], free:['T7 tự do','ok'] };
+    const LAB = { ok:['Đúng giờ','ok'], late:['Đi trễ','warn'], early:['Về sớm','warn'], noin:['Quên check-in','bad'], noout:['Quên check-out','bad'], absent:['Không có dữ liệu',''], off:['Nghỉ phép','brand'], event:['Làm event','info'], holiday:['Nghỉ lễ','brand'], free:['Tự do','ok'] };
     const paint = () => {
       const people = k => new Set(LIST.filter(x => x.flags.includes(k)).map(x => x.e.id)).size;
       const times = k => LIST.filter(x => x.flags.includes(k)).length;
       const tot = R.emps.length, one = R.from === R.to;
-      $('#ca-rule').innerHTML = `Giờ vào = lần quét sớm nhất ở <b>${esc(R.khoaVao)}</b> · Giờ ra = lần quét trễ nhất ở <b>${esc(R.khoaRa)}</b> · Trễ sau <b>${esc(R.gioVao)}</b>, về sớm trước <b>${esc(R.gioRa)}</b>${(R.flexIds || []).length && attSlots(R.flexSlots).length ? `<br>Giờ linh hoạt (${R.flexIds.length} người): khung <b>${esc(attSlots(R.flexSlots).map(x => x.l).join(' · '))}</b> – quét từ ${esc(String(R.flexEarly || 0))} phút trước giờ khung thì tính vào khung đó; trễ / về sớm tính theo khung` : ''}${R.vanTayTu && R.vanTayTu <= R.to ? `<br>Từ ${esc(vnDate(R.vanTayTu))}: chỉ tính quét <b>vân tay</b> (thẻ từ không tính giờ vào/ra)` : ''}<br>Đơn từ nhân sự đồng bộ ${R.dtAt ? 'lúc <b>' + esc(R.dtAt.slice(11, 16) + ' ' + vnDate(R.dtAt.slice(0, 10))) + '</b>' : '<b>chưa có</b>'} (tự động mỗi nửa ngày) · <a href="#" id="ca-dts" style="font-weight:700">Đồng bộ ngay</a>`;
+      $('#ca-rule').innerHTML = `Giờ vào = lần quét sớm nhất ở <b>${esc(R.khoaVao)}</b> · Giờ ra = lần quét trễ nhất ở <b>${esc(R.khoaRa)}</b> · Trễ sau <b>${esc(R.gioVao)}</b>, về sớm trước <b>${esc(R.gioRa)}</b>${(R.flexIds || []).length && attSlots(R.flexSlots).length ? `<br>Giờ linh hoạt (${R.flexIds.length} người): khung <b>${esc(attSlots(R.flexSlots).map(x => x.l).join(' · '))}</b> – quét từ ${esc(String(R.flexEarly || 0))} phút trước giờ khung thì tính vào khung đó; trễ / về sớm tính theo khung; nghỉ buổi sáng (vào trưa) thì giờ về mặc định <b>${esc(R.gioRa)}</b>` : ''}${(R.freeIds || []).length ? `<br>Chấm công tự do (không tính trễ / sớm / quên / vắng): <b>${esc(R.freeIds.join(', '))}</b>` : ''}${R.vanTayTu && R.vanTayTu <= R.to ? `<br>Từ ${esc(vnDate(R.vanTayTu))}: chỉ tính quét <b>vân tay</b> (thẻ từ không tính giờ vào/ra)` : ''}<br>Đơn từ nhân sự đồng bộ ${R.dtAt ? 'lúc <b>' + esc(R.dtAt.slice(11, 16) + ' ' + vnDate(R.dtAt.slice(0, 10))) + '</b>' : '<b>chưa có</b>'} (tự động mỗi nửa ngày) · <a href="#" id="ca-dts" style="font-weight:700">Đồng bộ ngay</a>`;
       $('#ca-dts').onclick = async ev => { ev.preventDefault(); const a = ev.currentTarget; a.textContent = 'Đang đồng bộ…'; a.style.pointerEvents = 'none';
         try { const r = await call('att.dtSync'); toast(`Đã đồng bộ ${r.count} đơn`); load(); } catch(err) { toast(err.message, 'err'); a.textContent = 'Đồng bộ ngay'; a.style.pointerEvents = ''; } };
       const present = new Set(LIST.filter(x => x.ci || x.co).map(x => x.e.id)).size;
@@ -2626,7 +2626,7 @@ function attBuild(R){
   const vao = attSecs(R.gioVao), ra = attSecs(R.gioRa), by = {};
   const chieu = attSecs(R.gioChieu || '13:30'), trua = attSecs(R.gioTrua || '12:00');
   const slots = attSlots(R.flexSlots), flex = new Set(slots.length ? (R.flexIds || []) : []), som = (Number(R.flexEarly) || 0) * 60;
-  const t7Free = new Set(R.t7Free || []), t7Ca = R.t7Ca || {};
+  const t7Free = new Set(R.t7Free || []), t7Ca = R.t7Ca || {}, allFree = new Set(R.freeIds || []);   // freeIds: chấm công tự do mọi ngày (vd Bùi Thị Thu Hiền)
   const grace = vao != null ? vao % 1800 : 0;   // độ trễ cho phép giống GIO_VAO (08:01 → 1 phút) áp dụng cả khung linh hoạt & ca T7: vào 08:00:xx không tính trễ   // thứ 7: kho chấm công tự do · người có ca riêng (vd sáng T7 WFH)
   R.rows.forEach(r => by[r[1] + '|' + r[0]] = r);
   const days = [];
@@ -2636,7 +2636,7 @@ function attBuild(R){
     const dow = parseISO(day).getDay() || 7, work = wd.includes(dow), isToday = day === R.today;
     R.emps.forEach(e => {
       if (e.left && e.last && day > e.last) return;   // NV đã nghỉ: không tính các ngày sau lần quét cuối
-      const sat = dow === 6, free = sat && t7Free.has(e.id), ca7 = sat && !free ? t7Ca[e.id] : null, workE = work || !!ca7;
+      const sat = dow === 6, free = allFree.has(e.id) || (sat && t7Free.has(e.id)), ca7 = sat && !free ? t7Ca[e.id] : null, workE = work || !!ca7;
       const key = e.id + '|' + day, r = by[key], fx = flex.has(e.id) && !ca7, dl = R.dtAt ? (R.dt || {})[key] || [] : [];
       const offs = dl.filter(d => d.t === 'nghi'), offK = offs.map(d => dtNorm(d.k));
       const amOff = offK.some(k => /SANG/.test(k)), pmOff = offK.some(k => /CHIEU/.test(k)), fullOff = offs.length > 0 && !amOff && !pmOff;
@@ -2651,6 +2651,7 @@ function attBuild(R){
       const ofA = r ? attSecs(r[2]) : null, ofB = r ? attSecs(r[3]) : null;
       const sl = fx ? attPickSlot(slots, ofA, som) : null;
       let V = ca7 ? attSecs(ca7.i) + grace : sl ? sl.i + grace : vao, Ra = ca7 ? attSecs(ca7.o) : sl ? sl.o : ra, a = ofA, b = ofB;
+      if (fx && amOff) Ra = ra;   // giờ linh hoạt + nghỉ buổi sáng (vào trưa): mặc định về 17:30 (GIO_RA), không chọn khung theo giờ vào
       if (evOk.length && (a == null || (evA != null && evA <= a))) { a = evA; V = evV; }   // vào: tính theo nơi đến trước
       if (evOk.length && (b == null || (evB != null && evB >= b))) { b = evB; Ra = evR; }   // ra: tính theo nơi về sau
       const hm = n => n == null ? '' : `${pad(Math.floor(n / 3600) % 24)}:${pad(Math.floor(n % 3600 / 60))}:00`;
@@ -2680,14 +2681,14 @@ function attBuild(R){
       const offTag = hol ? holLabel(hol) : offs.length ? (amOff && pmOff ? 'Nghỉ cả ngày' : amOff ? 'Nghỉ buổi sáng' : pmOff ? 'Nghỉ buổi chiều' : 'Nghỉ phép') : '';
       const span = (x, y) => x != null && y != null && y > x ? y - x : 0;
       const hrsAll = mixed ? (span(ofA, ofB) + span(evA, evB)) || null : (a != null && b != null && b > a ? b - a : null);
-      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? L2('T7 tự do', '토 자유출퇴근') : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
+      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? (allFree.has(e.id) ? L2('Tự do', '자유출퇴근') : L2('T7 tự do', '토 자유출퇴근')) : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (amOff ? L2('Nghỉ sáng · về ', '오전 휴무 · 퇴근 ') + attHM(R.gioRa) : sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
     });
   });
   return out;
 }
 function exportAtt(R, LIST){
   const per = `${vnDate(R.from)} ~ ${vnDate(R.to)}`;
-  const nm = { ok:'Đúng giờ', late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu', off:'Nghỉ phép', event:'Làm event', free:'T7 tự do', holiday:'Nghỉ lễ' };
+  const nm = { ok:'Đúng giờ', late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu', off:'Nghỉ phép', event:'Làm event', free:'Tự do', holiday:'Nghỉ lễ' };
   const daySheet = [['IBVN – Tình trạng chấm công theo kỳ'], ['Kỳ', per],
     ['Giờ vào = quét sớm nhất ở ' + R.khoaVao + '; giờ ra = quét trễ nhất ở ' + R.khoaRa + '; trễ sau ' + R.gioVao + ', về sớm trước ' + R.gioRa], [],
     ['Ngày', 'Mã nhân viên', 'Họ và tên', 'Chức vụ', 'Bộ phận', 'Khung giờ', 'Giờ vào làm', 'Giờ tan làm', 'Tổng giờ', 'Trạng thái', 'Đơn từ', 'Ghi chú sửa giờ']];
