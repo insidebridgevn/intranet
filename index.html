@@ -2626,7 +2626,8 @@ function attBuild(R){
   const vao = attSecs(R.gioVao), ra = attSecs(R.gioRa), by = {};
   const chieu = attSecs(R.gioChieu || '13:30'), trua = attSecs(R.gioTrua || '12:00');
   const slots = attSlots(R.flexSlots), flex = new Set(slots.length ? (R.flexIds || []) : []), som = (Number(R.flexEarly) || 0) * 60;
-  const t7Free = new Set(R.t7Free || []), t7Ca = R.t7Ca || {};   // thứ 7: kho chấm công tự do · người có ca riêng (vd sáng T7 WFH)
+  const t7Free = new Set(R.t7Free || []), t7Ca = R.t7Ca || {};
+  const grace = vao != null ? vao % 1800 : 0;   // độ trễ cho phép giống GIO_VAO (08:01 → 1 phút) áp dụng cả khung linh hoạt & ca T7: vào 08:00:xx không tính trễ   // thứ 7: kho chấm công tự do · người có ca riêng (vd sáng T7 WFH)
   R.rows.forEach(r => by[r[1] + '|' + r[0]] = r);
   const days = [];
   for (const d = parseISO(R.from); isoDate(d) <= R.to && isoDate(d) <= R.today; d.setDate(d.getDate() + 1)) days.push(isoDate(d));
@@ -2649,7 +2650,7 @@ function attBuild(R){
       const evV = evOk.length ? evMin(evOk.map(x => attSecs(x.start))) : null, evR = evOk.length ? evMax(evOk.map(x => { const s1 = attSecs(x.start), e1 = attSecs(x.end); return e1 <= s1 ? e1 + 86400 : e1; })) : null;
       const ofA = r ? attSecs(r[2]) : null, ofB = r ? attSecs(r[3]) : null;
       const sl = fx ? attPickSlot(slots, ofA, som) : null;
-      let V = ca7 ? attSecs(ca7.i) : sl ? sl.i : vao, Ra = ca7 ? attSecs(ca7.o) : sl ? sl.o : ra, a = ofA, b = ofB;
+      let V = ca7 ? attSecs(ca7.i) + grace : sl ? sl.i + grace : vao, Ra = ca7 ? attSecs(ca7.o) : sl ? sl.o : ra, a = ofA, b = ofB;
       if (evOk.length && (a == null || (evA != null && evA <= a))) { a = evA; V = evV; }   // vào: tính theo nơi đến trước
       if (evOk.length && (b == null || (evB != null && evB >= b))) { b = evB; Ra = evR; }   // ra: tính theo nơi về sau
       const hm = n => n == null ? '' : `${pad(Math.floor(n / 3600) % 24)}:${pad(Math.floor(n % 3600 / 60))}:00`;
