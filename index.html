@@ -3470,8 +3470,9 @@ VIEWS.santa = async el => {
       { at: c.wish, t: L2('Ghi 3 món quà mong muốn', '받고 싶은 선물 3가지 작성'), on: ph.wish },
       { at: c.draw, t: L2('Bốc thăm → chuẩn bị quà, mang lên phòng Quản lý', '추첨 → 선물 준비 후 관리팀 사무실 제출'), on: ph.draw, time: c.draw.slice(11) },
       { at: c.party, t: L2('Tiệc trao quà · đoán Santa · quay số', '선물 교환 · 산타 맞히기 · 추첨'), on: now() >= +xmT(c.party), time: c.party.slice(11) },
-      { at: '2026-12-24', t: L2('Về sớm 2 tiếng, không trừ lương', '급여 차감 없이 2시간 조기 퇴근'), on: now() >= +xmT('2026-12-24') }
-    ];
+      { at: '2026-12-24', t: L2('Hạn chót mang quà · về sớm 2 tiếng, không trừ lương', '선물 제출 마감 · 급여 차감 없이 2시간 조기 퇴근'), on: now() >= +xmT('2026-12-24') }
+    ].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const gb = (() => { const t = xmT(c.party); if (!t) return ''; t.setDate(t.getDate() - 1); return `${pad(t.getDate())}/${pad(t.getMonth() + 1)}`; })();   // hạn mang quà = ngày trước tiệc
     const next = !ph.wish ? { at: xmT(c.wish), t: L2('Mở phần ghi quà sau', '선물 작성 오픈까지') } : !ph.draw ? { at: xmT(c.draw), t: L2('Bốc thăm sau', '추첨까지') } : now() < +xmT(c.party) ? { at: xmT(c.party), t: L2('Đến tiệc trao quà còn', '선물 교환까지') } : null;
     el.innerHTML = `<div class="xm" data-noi18n>
       ${!IS_GAS && !API_URL ? `<div class="xm-demo">${L2('Bản demo · xem thử ngày:', '데모 · 날짜 미리보기:')} ${[['d1', L2('01/12 · luật chơi', '12/01 · 규칙')], ['d2', L2('02/12 · ghi quà', '12/02 · 선물 작성')], ['d3', L2('03/12 10:30 · bốc thăm', '12/03 10:30 · 추첨')]].map(([k, l]) => `<button data-xd="${k}" class="${(S.xmDemo || 'd1') === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
@@ -3506,7 +3507,7 @@ VIEWS.santa = async el => {
             : `<button class="xm-reveal xm-tap ${seeTg ? 'open' : ''}" id="xm-seetg"><small>${L2('Người nhận quà của bạn là số', '내가 선물할 사람의 번호')}</small><b>${TN}</b><span>${seeTg ? L2('Bạn không biết tên – chỉ biết số. Giữ bí mật nhé! (bấm để ẩn)', '이름은 비공개 – 번호만 알 수 있어요. 비밀을 지켜 주세요! (클릭해서 숨기기)') : '👆 ' + L2('Bấm để xem số', '클릭해서 번호 보기')}</span></button>
               <div class="xm-wl"><b>${L2(`Số ${TN} muốn nhận:`, `${TN}번이 받고 싶은 선물:`)}</b>${tg.wishes.some(Boolean) ? `<ol>${tg.wishes.filter(Boolean).map(w => `<li>${esc(w)}</li>`).join('')}</ol>${tg.note ? `<p class="xm-hint">✎ ${esc(tg.note)}</p>` : ''}` : `<p class="xm-hint">${L2(`Số ${TN} chưa ghi quà – bạn cứ chọn một món dễ thương trong budget, hoặc quay lại xem sau.`, `${TN}번이 아직 작성하지 않았습니다 – 예산 안에서 귀여운 선물을 골라 주세요.`)}</p>`}</div>
               <p class="xm-hint">🏷️ ${L2(`Gói quà và dán nhãn <b>${TN}</b> bên ngoài (không ghi tên bạn).`, `선물을 포장하고 겉에 <b>${TN}</b>를 붙여 주세요 (이름 X).`)}</p>
-              <div class="xm-drop">📦 ${L2(`Chuẩn bị quà xong, vui lòng mang lên <b>phòng Quản lý</b> trước ngày ${xmDay(c.party)}.`, `선물 준비가 끝나면 ${xmDay(c.party)} 전까지 <b>관리팀 사무실</b>로 가져다 주세요.`)}</div>`}
+              <div class="xm-drop">📦 ${L2(`Chuẩn bị quà xong, vui lòng mang lên <b>phòng Quản lý</b> chậm nhất ngày ${gb}.`, `선물 준비가 끝나면 늦어도 ${gb}까지 <b>관리팀 사무실</b>로 가져다 주세요.`)}</div>`}
         </section>
       </div>
 
@@ -3526,14 +3527,14 @@ VIEWS.santa = async el => {
           <li><b>${L2('Số bí mật', '비밀 번호')}</b> — ${L2('Mỗi người đang làm việc được hệ thống cấp 1 số ngẫu nhiên từ 1 đến 100. Chỉ mình bạn thấy số của mình ở trang này. Mọi người tham gia bằng số, không dùng tên.', '재직 중인 모든 직원에게 1~100 사이의 무작위 번호가 1개씩 주어집니다. 자신의 번호는 이 페이지에서 본인만 볼 수 있습니다. 모두 이름 대신 번호로 참여합니다.')}</li>
           <li><b>${L2(`Ghi 3 món quà (từ ${xmDay(c.wish)})`, `선물 3가지 작성 (${xmDay(c.wish)}부터)`)}</b> — ${L2(`Vào tab này, ghi 3 món quà bạn muốn nhận, càng cụ thể càng tốt. Được sửa đến hết ${xmDay(c.wishEnd)}.`, `이 탭에서 받고 싶은 선물 3가지를 최대한 구체적으로 적어 주세요. ${xmDay(c.wishEnd)}까지 수정 가능합니다.`)}</li>
           <li><b>${L2(`Bốc thăm (${c.draw.slice(11)} ngày ${xmDay(c.draw)})`, `추첨 (${xmDay(c.draw)} ${c.draw.slice(11)})`)}</b> — ${L2('Đúng giờ này, hệ thống tự bốc thăm ngẫu nhiên cho tất cả mọi người. Bạn sẽ thấy số của người mình phải tặng quà và 3 món quà họ mong muốn. Bạn không biết tên họ, họ cũng không biết bạn là Santa.', '정해진 시간에 시스템이 전원을 무작위로 추첨합니다. 내가 선물할 사람의 번호와 그 사람이 원하는 선물 3가지를 볼 수 있습니다. 이름은 알 수 없고, 상대방도 내가 산타인지 모릅니다.')}</li>
-          <li><b>${L2('Chuẩn bị quà & mang lên phòng Quản lý', '선물 준비 & 관리팀 사무실 제출')}</b> — ${L2('Budget 200.000 – 300.000đ. Chọn 1 trong 3 món (hoặc món tương tự trong budget), gói thật xinh và dán số của người nhận bên ngoài. Tuyệt đối không ghi tên mình và đừng để lộ bạn là Santa của ai! Từ lúc bốc thăm đến ngày ' + xmDay(c.party) + ', ai chuẩn bị quà xong thì vui lòng mang lên phòng Quản lý.', '예산은 20만~30만 동입니다. 3가지 중 하나(또는 예산 내 비슷한 선물)를 골라 예쁘게 포장하고, 겉에 받는 사람의 번호를 붙여 주세요. 내 이름은 절대 적지 말고, 누구의 산타인지 들키지 마세요! 추첨 후 ' + xmDay(c.party) + '까지 선물 준비가 끝나면 관리팀 사무실로 가져다 주세요.')}</li>
+          <li><b>${L2('Chuẩn bị quà & mang lên phòng Quản lý', '선물 준비 & 관리팀 사무실 제출')}</b> — ${L2('Budget 200.000 – 300.000đ. Chọn 1 trong 3 món (hoặc món tương tự trong budget), gói thật xinh và dán số của người nhận bên ngoài. Tuyệt đối không ghi tên mình và đừng để lộ bạn là Santa của ai! Từ lúc bốc thăm đến chậm nhất ngày ' + gb + ', ai chuẩn bị quà xong thì vui lòng mang lên phòng Quản lý.', '예산은 20만~30만 동입니다. 3가지 중 하나(또는 예산 내 비슷한 선물)를 골라 예쁘게 포장하고, 겉에 받는 사람의 번호를 붙여 주세요. 내 이름은 절대 적지 말고, 누구의 산타인지 들키지 마세요! 추첨 후 늦어도 ' + gb + '까지 선물 준비가 끝나면 관리팀 사무실로 가져다 주세요.')}</li>
           <li><b>${L2(`Tiệc trao quà (${c.party.slice(11)} ngày ${xmDay(c.party)})`, `선물 교환 파티 (${xmDay(c.party)} ${c.party.slice(11)})`)}</b> — ${L2('Mang quà đến, quà được trao theo số. Mỗi người đoán xem ai là Santa của mình. Đoán đúng sẽ nhận 1 con số may mắn.', '선물을 가져오면 번호에 맞춰 전달됩니다. 각자 자신의 산타가 누구인지 맞혀 보세요. 정답을 맞히면 행운 번호 1개를 받습니다.')}</li>
           <li class="xm-hl"><b>🎁 ${L2('Quay số may mắn', '행운 추첨')}</b> — ${L2('Cuối buổi quay số với 3 giải: 🥉 Giải 3: 1 sản phẩm của công ty · 🥈 Giải 2: 2 sản phẩm của công ty · 🥇 Giải 1: 1 món quà đặc biệt từ sếp.', '마지막에 3개의 상을 추첨합니다: 🥉 3등: 회사 제품 1개 · 🥈 2등: 회사 제품 2개 · 🥇 1등: 대표님이 주시는 특별 선물.')}</li>
           <li><b>${L2('Ngày 24/12', '12월 24일')}</b> — ${L2('Cả công ty được về sớm 2 tiếng, không trừ lương. 🎉', '전 직원 급여 차감 없이 2시간 일찍 퇴근합니다. 🎉')}</li>
         </ol>
         <div class="xm-tips"><b>💡 ${L2('Lưu ý', '참고')}</b><ul>
           <li>${L2('Không hỏi, không kể số của mình cho người khác – đó là bí mật!', '자신의 번호를 묻거나 알려주지 마세요 – 비밀입니다!')}</li>
-          <li>${L2(`Quà gói xong mang lên phòng Quản lý từ sau khi bốc thăm đến trước ${xmDay(c.party)} – nhớ dán số người nhận.`, `포장한 선물은 추첨 후부터 ${xmDay(c.party)} 전까지 관리팀 사무실로 가져다 주세요 – 받는 사람 번호를 꼭 붙여 주세요.`)}</li>
+          <li>${L2(`Quà gói xong mang lên phòng Quản lý từ sau khi bốc thăm đến chậm nhất ngày ${gb} – nhớ dán số người nhận.`, `포장한 선물은 추첨 후부터 늦어도 ${gb}까지 관리팀 사무실로 가져다 주세요 – 받는 사람 번호를 꼭 붙여 주세요.`)}</li>
           <li>${L2('Bốc thăm áp dụng cho nhân viên đang làm việc, không ai tự bốc trúng mình.', '추첨은 재직 중인 직원 대상이며, 자기 자신은 뽑히지 않습니다.')}</li>
           <li>${L2('Có thắc mắc, nhắn riêng cho chị Trân (Admin).', '궁금한 점은 관리자에게 개별 문의해 주세요.')}</li>
         </ul></div>
