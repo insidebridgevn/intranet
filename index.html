@@ -380,6 +380,9 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .xm-drop{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(242,193,78,.2);border:1px dashed #C99A1E;font-size:13.5px;font-weight:600}
 .xm-no{color:var(--xr);font-variant-numeric:tabular-nums}
 .xm-admin{border-top:4px dashed var(--xg)}
+.xm-got{all:unset;cursor:pointer;white-space:nowrap;font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1.5px dashed var(--xr,#D7263D);color:var(--xr,#D7263D);background:#fff}
+.xm-got:hover{background:#FFF1F1}.xm-got.on{border-style:solid;border-color:#1E9E5A;color:#fff;background:#1E9E5A}
+.xm-has{display:inline-block;font-size:11.5px;font-weight:700;color:#1E9E5A;background:#E6F7EE;border-radius:999px;padding:2px 8px;margin-left:4px;white-space:nowrap}.xm-gotc{color:#1E9E5A}
 .xm-demo{justify-self:center;flex-wrap:wrap;justify-content:center;display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:999px;background:#1f2a24;color:#fff;font-size:12.5px;z-index:41}
 .xm-demo button{border:0;border-radius:999px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#1f2a24}.xm-demo button.on{background:#F2C14E}
 @media (max-width:900px){.xm-grid{grid-template-columns:1fr}.xm-steps{grid-template-columns:1fr 1fr}.xm-hero{padding:28px 20px 24px}}
@@ -3542,12 +3545,13 @@ VIEWS.santa = async el => {
       </section>
 
       ${d.isAdmin ? `<section class="xm-card xm-admin">
-        <div class="row" style="gap:10px;flex-wrap:wrap"><h3 style="margin:0">🛡️ ${L2('Quản trị · ai là ai', '관리자 · 전체 현황')}</h3><span class="small muted">${L2(`${d.stats.people} người có số · ${d.stats.wished} người đã ghi quà`, `번호 ${d.stats.people}명 · 선물 작성 ${d.stats.wished}명`)}</span><span class="spacer"></span>
+        <div class="row" style="gap:10px;flex-wrap:wrap"><h3 style="margin:0">🛡️ ${L2('Quản trị · ai là ai', '관리자 · 전체 현황')}</h3><span class="small muted">${L2(`${d.stats.people} người có số · ${d.stats.wished} người đã ghi quà`, `번호 ${d.stats.people}명 · 선물 작성 ${d.stats.wished}명`)}${ph.draw ? ` · <b class="xm-gotc">🎁 ${L2(`BQL đã nhận ${d.stats.got || 0}/${d.stats.people} quà`, `관리팀 수령 ${d.stats.got || 0}/${d.stats.people}`)}</b>` : ''}</span><span class="spacer"></span>
           <input class="input" id="xm-q" placeholder="${L2('Tìm tên, số…', '이름, 번호 검색…')}" style="max-width:220px" value="${esc(q)}"><button class="btn sm ghost" id="xm-names">${showNames ? '🙈 ' + L2('Ẩn tên', '이름 숨기기') : '👀 ' + L2('Hiện tên', '이름 보기')}</button></div>
-        ${showNames ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L2('Số', '번호')}</th><th>${L2('Nhân viên', '직원')}</th><th>${L2('3 món quà', '선물 3가지')}</th><th>${L2('Là Santa của', '선물할 사람')}</th></tr></thead><tbody>
-          ${(d.all || []).filter(r => !q || (r.name + ' #' + r.no + ' ' + r.dept + ' ' + (r.to ? r.to.name + ' #' + r.to.no : '')).toLowerCase().includes(q.toLowerCase())).map(r => `<tr><td><b class="xm-no">#${r.no || '—'}</b></td><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.id)} · ${esc(r.dept)}</div></td>
+        ${showNames ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L2('Số', '번호')}</th><th>${L2('Nhân viên', '직원')}</th><th>${L2('3 món quà', '선물 3가지')}</th><th>${L2('Là Santa của', '선물할 사람')}</th>${ph.draw ? `<th>${L2('BQL nhận quà', '관리팀 선물 수령')}</th>` : ''}</tr></thead><tbody>
+          ${(d.all || []).filter(r => !q || (r.name + ' #' + r.no + ' ' + r.dept + ' ' + (r.to ? r.to.name + ' #' + r.to.no : '')).toLowerCase().includes(q.toLowerCase())).map(r => `<tr><td><b class="xm-no">#${r.no || '—'}</b></td><td><b>${esc(r.name)}</b>${r.has ? ` <span class="xm-has" title="${esc(L2('Santa đã gửi quà lúc ', '산타 선물 수령: ') + r.has)}">✅ ${L2('Đã có quà', '선물 있음')}</span>` : ''}<div class="small muted">${esc(r.id)} · ${esc(r.dept)}</div></td>
             <td>${r.wishes.some(Boolean) ? `<ol class="xm-mini">${r.wishes.filter(Boolean).map(w => `<li>${esc(w)}</li>`).join('')}</ol>${r.note ? `<div class="small muted">✎ ${esc(r.note)}</div>` : ''}` : `<span class="small muted">${L2('Chưa ghi', '미작성')}</span>`}</td>
-            <td>${r.to ? `<b class="xm-no">#${r.to.no}</b> ${esc(r.to.name)}` : `<span class="small muted">${ph.draw ? '—' : L2('Chưa bốc thăm', '추첨 전')}</span>`}</td></tr>`).join('')}</tbody></table></div>`
+            <td>${r.to ? `<b class="xm-no">#${r.to.no}</b> ${esc(r.to.name)}` : `<span class="small muted">${ph.draw ? '—' : L2('Chưa bốc thăm', '추첨 전')}</span>`}</td>
+            ${ph.draw ? `<td>${r.to ? `<button class="xm-got ${r.got ? 'on' : ''}" data-got="${esc(r.id)}" data-on="${r.got ? '0' : '1'}">${r.got ? '✅ ' + L2('Đã nhận', '수령 완료') : '🎁 ' + L2('Đánh dấu đã nhận', '수령 체크')}</button>${r.got ? `<div class="small muted">${esc(r.got.slice(8, 10) + '/' + r.got.slice(5, 7) + ' ' + r.got.slice(11))}${r.gotBy ? ' · ' + esc(r.gotBy) : ''}</div>` : ''}` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
           : `<p class="xm-hint">${L2('Bảng tên đang ẩn để tránh lộ khi chiếu màn hình. Bấm "Hiện tên" để xem ai là ai, ai bốc được ai và danh sách quà.', '화면 공유 시 노출되지 않도록 숨겨져 있습니다. "이름 보기"를 누르면 전체 현황을 볼 수 있습니다.')}</p>`}
       </section>` : ''}
       ${''}${'' ? `<div class="xm-demo">${L2('Bản demo · xem thử ngày:', '데모 · 날짜 미리보기:')} ${[['d1', '01/12'], ['d2', '02/12'], ['d3', '03/12 10:30']].map(([k, l]) => `<button data-xd="${k}" class="${(S.xmDemo || 'd1') === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
@@ -3560,6 +3564,10 @@ VIEWS.santa = async el => {
     const sm = $('#xm-seeme', el); if (sm) sm.onclick = () => { seeMine = !seeMine; draw(); };
     const st = $('#xm-seetg', el); if (st) st.onclick = () => { seeTg = !seeTg; draw(); };
     const nb = $('#xm-names', el); if (nb) nb.onclick = () => { showNames = !showNames; draw(); };
+    $$('[data-got]', el).forEach(b => b.onclick = async () => {   // BQL đã nhận quà từ Santa này → người nhận có dấu ✅
+      busy(b, true, '…');
+      try { d = await call0('santa.gift', { id: b.dataset.got, on: b.dataset.on === '1', demo: S.xmDemo }); draw(); }
+      catch (err) { toast(err.message, 'err'); busy(b, false); } });
     const qi = $('#xm-q', el); if (qi) qi.oninput = e => { q = e.target.value; const pos = e.target.selectionStart; draw(); const n = $('#xm-q', el); n.focus(); n.setSelectionRange(pos, pos); };
     $$('[data-xd]', el).forEach(b => b.onclick = async () => { S.xmDemo = b.dataset.xd; d = await call0('santa.get', { demo: S.xmDemo }); draw(); });
     const cd = $('#xm-cd', el);
