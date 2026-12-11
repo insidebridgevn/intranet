@@ -2289,7 +2289,7 @@ VIEWS.chamcong = async el => {
     const typeShort = t => vi(t).replace('Mở khóa bằng ', '').replace('Mở khóa với ', '');
     const PRE = { late:'tre', early:'tre', noin:'quen', noout:'quen', absent:'nghi' };
     const statusHtml = (iso, mine) => { const b = BL[iso]; if (!b) return '';
-      const pills = b.flags.filter(f => f !== 'nodt' && f !== 'ok' && f !== 'off' && f !== 'event' && f !== 'holiday' && f !== 'free').map(f => `<span class="pill ${f === 'absent' ? '' : 'warn'}">${esc(({ late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent:'Không có dữ liệu' })[f])}</span>`).join(' ');
+      const pills = b.flags.filter(f => f !== 'nodt' && f !== 'ok' && f !== 'off' && f !== 'event' && f !== 'holiday' && f !== 'free').map(f => `<span class="pill ${f === 'absent' ? '' : 'warn'}">${esc(({ late:'Đi trễ', early:'Về sớm', noin:'Quên check-in', noout:'Quên check-out', absent: b.pend ? L2('Chưa check-in', '아직 출근 전') : 'Không có dữ liệu' })[f])}</span>`).join(' ');
       const ok = b.flags.includes('ok') ? '<span class="pill ok">Đúng giờ</span>' : b.flags.includes('free') ? `<span class="pill ok" data-noi18n>${L2('Chấm công tự do', '자유출퇴근')}</span>` : '';
       const btn = mine && b.miss.length ? ` <button class="btn sm soft" data-pre="${PRE[b.miss[0]]}">${ic('file')}Làm đơn</button>` : '';
       const evh = (b.ev || []).map(e => `<div class="att-ev">${ic('mapPin')}<div><b data-noi18n>${esc(LANG === 'ko' && e.evKo ? e.evKo : e.ev)}</b> · <span>${esc(tr(e.type + ' ' + e.start + '–' + e.end))}</span> · <span>${esc(tr(e.role))}</span><br>Check-in ${esc(e.in || '—')} · Check-out ${esc(e.out || '—')} · <span class="pill ${e.status === 'Đã xác nhận' ? 'ok' : e.status === 'Từ chối' ? 'bad' : 'warn'}">${esc(e.status || 'Chờ xác nhận')}</span></div></div>`).join('');
@@ -2312,7 +2312,7 @@ VIEWS.chamcong = async el => {
       const map = {}; days.forEach(x => map[x.date] = x);
       const calFlags = iso => { const b = BL[iso]; if (!b) return ''; const t = [];
         if (b.flags.includes('late')) t.push('<b>Trễ</b>'); if (b.flags.includes('early')) t.push('<b>Sớm</b>');
-        if (b.flags.includes('absent')) t.push('<b class="no">Vắng</b>'); if (b.flags.includes('holiday')) t.push(`<b class="off hol" title="${esc(b.offTag)}" data-noi18n>${esc(b.offTag)}</b>`); else if (b.offTag) t.push(`<b class="off">${b.offTag === 'Nghỉ buổi sáng' ? 'Off sáng' : b.offTag === 'Nghỉ buổi chiều' ? 'Off chiều' : 'Nghỉ'}</b>`);
+        if (b.flags.includes('absent')) t.push(b.pend ? `<b class="no" style="opacity:.6" data-noi18n>${L2('Chưa vào', '미출근')}</b>` : '<b class="no">Vắng</b>'); if (b.flags.includes('holiday')) t.push(`<b class="off hol" title="${esc(b.offTag)}" data-noi18n>${esc(b.offTag)}</b>`); else if (b.offTag) t.push(`<b class="off">${b.offTag === 'Nghỉ buổi sáng' ? 'Off sáng' : b.offTag === 'Nghỉ buổi chiều' ? 'Off chiều' : 'Nghỉ'}</b>`);
         if (b.ev) t.push('<b class="evd">Event</b>');
         if (b.need) t.push(b.miss.length ? `<b class="no" data-noi18n>${L2('Chưa đơn ' + b.miss.map(f => ({ late:'trễ', early:'sớm', noin:'quên vào', noout:'quên ra', absent:'nghỉ' })[f]).join(', '), b.miss.map(f => ({ late:'지각', early:'조퇴', noin:'출근누락', noout:'퇴근누락', absent:'결근' })[f]).join(', ') + ' 미신청')}</b>` : '<b class="okd">✓ Đơn</b>');
         return t.length ? `<div class="cf">${t.join('')}</div>` : ''; };
@@ -2488,7 +2488,7 @@ VIEWS.chamcong = async el => {
       $('#ca-list').innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ngày</th><th>Nhân viên</th><th>Bộ phận</th><th>Giờ vào</th><th>Giờ ra</th><th>Tổng giờ</th><th>Trạng thái</th>${R.canEdit ? '<th></th>' : ''}</tr></thead><tbody>
         ${rows.slice(0, 1500).map(x => `<tr><td class="tnum">${WD[parseISO(x.day).getDay()]} ${vnDate(x.day).slice(0, 5)}</td><td><b>${esc(x.e.name)}</b>${x.e.left ? ` <span class="pill">${L2('Đã nghỉ', '퇴사')}</span>` : ''}<div class="small muted">${esc(x.e.id)}</div></td><td class="small">${esc(x.e.dept)}${x.slot ? `<div><span class="pill brand" style="font-size:10.5px;padding:1px 7px;margin-top:3px">${ic('clock')}${esc(x.slot)}</span></div>` : ''}</td>
           <td class="tnum ${x.flags.includes('late') ? 'bad-t' : ''}">${x.mixed ? attTwo(x.evt.in, x.of.in) : x.ci ? x.ci.slice(0, 5) : '—'}</td><td class="tnum ${x.flags.includes('early') ? 'bad-t' : ''}">${x.mixed ? attTwo(x.evt.out, x.of.out) : x.co ? x.co.slice(0, 5) : '—'}</td><td class="tnum">${attHms(x.hrs) || '—'}</td>
-          <td>${x.flags.filter(f => LAB[f] && f !== 'off' && f !== 'holiday').map(f => `<span class="pill ${LAB[f][1]}">${LAB[f][0]}</span>`).join(' ')}${x.offTag ? ` <span class="pill brand" data-noi18n>${esc(x.offTag)}</span>` : ''}${x.paid ? ' ' + paidPill() : ''}${dtNote(x)}${editNote(x.edit)}</td>${R.canEdit ? `<td><button class="btn sm ghost" data-ed="${esc(x.e.id)}|${x.day}">${ic('edit')}Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+          <td>${x.flags.filter(f => LAB[f] && f !== 'off' && f !== 'holiday').map(f => `<span class="pill ${LAB[f][1]}">${f === 'absent' && x.pend ? L2('Chưa check-in', '아직 출근 전') : f === 'absent' && x.flags.length === 1 && (R.freeIds || []).includes(x.e.id) ? L2('Tự do · chưa quét', '자유출퇴근 · 미태그') : LAB[f][0]}</span>`).join(' ')}${x.offTag ? ` <span class="pill brand" data-noi18n>${esc(x.offTag)}</span>` : ''}${x.paid ? ' ' + paidPill() : ''}${dtNote(x)}${editNote(x.edit)}</td>${R.canEdit ? `<td><button class="btn sm ghost" data-ed="${esc(x.e.id)}|${x.day}">${ic('edit')}Sửa</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
         : `<div class="empty"><div class="ico">${ic('check')}</div><b>Không có dòng nào</b>Thử chọn mục khác hoặc ngày khác.</div>`;
     };
     $('#ca-list').onclick = e => { const b = e.target.closest('[data-ed]'); if (!b) return; const [id, day] = b.dataset.ed.split('|'); const x = LIST.find(y => y.e.id === id && y.day === day);
@@ -2664,8 +2664,9 @@ function attBuild(R){
       const lastV = amOff ? V : ca7 ? V : fx ? slots[slots.length - 1].i : vao;
       const hol = holMap(R)[day];
       if (hol && !r && !evOk.length) { out.push({ day, e, ci: '', co: '', hrs: null, flags: ['holiday'], mixed: false, of: null, evt: null, edit: null, slot: '', need: false, dts: [], miss: [], offTag: holLabel(hol), hol, ev: evd, evTimes: false }); return; }
-      if (!r && (!workE || free || (isToday && now < lastV))) return;
-      if (free) flags.push('free');   // T7 tự do: có quét thì ghi nhận giờ, không tính trễ / sớm / quên
+      const pend = !r && isToday && now < lastV;   // hôm nay, chưa tới giờ vào: vẫn hiện ở "Không có dữ liệu" nhưng không tính vắng / không nhắc đơn
+      if (!r && (!workE || (free && sat))) return;   // T7 kho thay phiên: không đi thì không hiện
+      if (free && r) flags.push('free');   // T7 tự do: có quét thì ghi nhận giờ, không tính trễ / sớm / quên
       else if (!r && fullOff) flags.push('off');
       else if (!r && evd && !evOk.length) flags.push('event');   // có chấm công event nhưng quản lý chưa xác nhận
       else if (!r && !evOk.length) flags.push('absent');
@@ -2679,12 +2680,12 @@ function attBuild(R){
         if ((!flags.length || flags.join() === 'event') && (ci || co)) flags.push('ok');
       }
       const paid = ((R.closed || {})[e.id] || []).includes(day.slice(0, 7));   // tháng đã chốt lương → theo bảng kế toán, không nhắc làm đơn
-      const need = !paid && !!R.dtAt && flags.some(f => DT_NEED[f]), m = need ? dtMatch(dl, flags, fullOff) : { dts: [], miss: [] }, dts = m.dts, miss = m.miss;
+      const need = !paid && !pend && !free && !!R.dtAt && flags.some(f => DT_NEED[f]), m = need ? dtMatch(dl, flags, fullOff) : { dts: [], miss: [] }, dts = m.dts, miss = m.miss;
       if (miss.length) flags.push('nodt');
       const offTag = hol ? holLabel(hol) : offs.length ? (amOff && pmOff ? 'Nghỉ cả ngày' : amOff ? 'Nghỉ buổi sáng' : pmOff ? 'Nghỉ buổi chiều' : 'Nghỉ phép') : '';
       const span = (x, y) => x != null && y != null && y > x ? y - x : 0;
       const hrsAll = mixed ? (span(ofA, ofB) + span(evA, evB)) || null : (a != null && b != null && b > a ? b - a : null);
-      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? (allFree.has(e.id) ? L2('Tự do', '자유출퇴근') : L2('T7 tự do', '토 자유출퇴근')) : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (amOff ? L2('Nghỉ sáng · về ', '오전 휴무 · 퇴근 ') + attHM(R.gioRa) : sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
+      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, pend, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? (allFree.has(e.id) ? L2('Tự do', '자유출퇴근') : L2('T7 tự do', '토 자유출퇴근')) : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (amOff ? L2('Nghỉ sáng · về ', '오전 휴무 · 퇴근 ') + attHM(R.gioRa) : sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, ev: evd, evTimes: !!evOk.length });
     });
   });
   return out;
