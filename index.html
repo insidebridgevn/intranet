@@ -954,7 +954,7 @@ const KO = {
 'Lưu thông tin':'정보 저장','Theo máy':'시스템 설정','Sáng':'라이트','Tối':'다크','Thoát khỏi intranet trên máy này':'이 기기에서 로그아웃','Cập nhật mật khẩu':'비밀번호 변경',
 'Admin':'관리자','Leader':'리더','Kế toán':'회계',
 // quản trị
-'Nhân viên & quyền':'직원 · 권한','Liên kết & cấu hình':'링크 · 설정','Tìm tên, mã NV, phòng ban…':'이름, 사번, 부서 검색…','Đồng bộ từ Danh Sách NV':'직원 명단 동기화','Nhân viên':'직원','Quyền':'권한',
+'Nhân viên & quyền':'직원 · 권한','STT':'번호','Liên kết & cấu hình':'링크 · 설정','Tìm tên, mã NV, phòng ban…':'이름, 사번, 부서 검색…','Đồng bộ từ Danh Sách NV':'직원 명단 동기화','Nhân viên':'직원','Quyền':'권한',
 'Link phiếu lương':'급여명세서 링크','Email phê duyệt':'결재 이메일','Trạng thái':'상태','Đăng nhập ':'로그인','Reset pass':'비밀번호 초기화','Đặt lại về 123456':'123456으로 초기화','Đã đổi pass':'변경 완료','Pass mặc định':'초기 비밀번호',
 'ĐANG LÀM':'재직','NGHỈ VIỆC':'퇴사','tự lấy theo mã NV':'사번으로 자동','Chỉ điền khi người này duyệt bằng email vai trò (vd sếp dùng hr@)':'역할 이메일로 결재하는 경우에만 입력',
 'Đặt lại mật khẩu?':'비밀번호를 초기화할까요?','Web đơn từ cũ (dự phòng)':'기존 신청서 웹 (예비)','Web phê duyệt (approval)':'결재 포털','Web mua hàng nội bộ':'임직원 구매 웹','Web tuyển dụng':'채용 웹',
@@ -3658,11 +3658,12 @@ VIEWS.admin = async el => {
       q = (q || '').toLowerCase();
       const rank = e => /XO[AÁ]/i.test(e.status) ? 2 : /NGHỈ/i.test(e.status) ? 1 : 0;
       const rows = list.filter(e => !q || (e.name + e.id + e.dept).toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
-      $('#ad-l').innerHTML = `<table class="tbl adm-tbl"><thead><tr><th>Nhân viên</th><th>Quyền</th><th>Email</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map(e => rank(e) === 2
-        ? `<tr data-id="${esc(e.id)}" class="emp-off"><td class="nm"><b>${esc(e.name)}</b><div class="small muted">${esc(e.id)} · ${esc(e.dept)}</div></td><td colspan="3"><span class="pill bad">Đã xoá khỏi hệ thống</span><div class="small muted" style="margin-top:4px">Mã này không đăng nhập được nữa. Lịch sử chấm công, đơn từ vẫn được giữ.</div></td>
+      let stt = 0; const sttOf = e => rank(e) === 0 ? ++stt : '';   // chỉ đánh số người đang làm; đã nghỉ / đã xoá để trống
+      $('#ad-l').innerHTML = `<table class="tbl adm-tbl"><thead><tr><th class="num" style="width:44px">STT</th><th>Nhân viên</th><th>Quyền</th><th>Email</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map(e => rank(e) === 2
+        ? `<tr data-id="${esc(e.id)}" class="emp-off"><td class="num muted">${sttOf(e)}</td><td class="nm"><b>${esc(e.name)}</b><div class="small muted">${esc(e.id)} · ${esc(e.dept)}</div></td><td colspan="3"><span class="pill bad">Đã xoá khỏi hệ thống</span><div class="small muted" style="margin-top:4px">Mã này không đăng nhập được nữa. Lịch sử chấm công, đơn từ vẫn được giữ.</div></td>
             <td><div class="adm-act"><button class="btn sm ghost full" data-restore>${ic('refresh')}Khôi phục</button></div></td></tr>`
         : `<tr data-id="${esc(e.id)}" class="${rank(e) === 1 ? 'emp-off' : ''}">
-        <td class="nm"><b>${esc(e.name)}</b><div class="small muted">${esc(e.id)} · ${esc(e.dept)}</div></td>
+        <td class="num"><b>${sttOf(e)}</b></td><td class="nm"><b>${esc(e.name)}</b><div class="small muted">${esc(e.id)} · ${esc(e.dept)}</div></td>
         <td><div class="adm-roles">${ROLES.map(([k, l]) => `<label class="check small"><input type="checkbox" data-role="${k}" ${e.roles.toUpperCase().split(/[,\s]+/).includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div></td>
         <td><div class="adm-em"><input type="hidden" data-pay value="${esc(e.payslip)}">
           <label><span>Nhận thông báo</span><input class="input sm" data-em value="${esc(e.email || '')}" placeholder="ten@insidegroup.co.kr" title="Email nhận thông báo từ intranet. Để trống thì dùng Email phê duyệt hoặc email bên web phê duyệt (theo mã NV)"></label>
