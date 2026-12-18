@@ -395,6 +395,8 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .onl-t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px}.onl-t>b{font-size:16px}.onl-t>span{color:var(--muted);font-size:13px}.onl-st{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.onl-b .btn{min-width:150px;justify-content:center}
 @media (max-width:640px){.onl-b{width:100%}.onl-b .btn{width:100%}}
 .pay-tbl th,.pay-tbl td{white-space:nowrap;font-size:12.5px}.pay-tbl td.strong{font-weight:700;color:var(--text)}.note .pay-tbl{margin-top:8px;background:var(--surface);border-radius:10px}
+.ann-files{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.ann-file{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--brand-soft,#FFF1E8);border:1px solid var(--line,#F3DCCB);color:var(--brand,#E25D1E);font-size:13px;font-weight:600;text-decoration:none;max-width:100%}
+.ann-file svg{width:15px;height:15px;flex:none}.ann-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}.ann-file:hover{filter:brightness(.97)}.ann-file .x{all:unset;cursor:pointer;margin-left:2px;font-size:16px;line-height:1;color:var(--muted)}
 .bal-tbl tr.bal-open td,.bal-tbl tr.bal-close td{background:var(--surface-2,rgba(0,0,0,.03))}.bal-tbl tr.bal-future td{opacity:.6}.bal-stats .stat .v{font-size:30px}
 .tbl tbody tr:hover{background:var(--surface-2)}
 .tbl-wrap{overflow:auto;border-radius:0 0 var(--r) var(--r);border-top:1px solid var(--line)}
@@ -1936,6 +1938,7 @@ VIEWS.thongbao = async el => {
         ${a.canReview ? `<div class="ann-review" data-noi18n>${ic('info')}<span>${L2(`${esc(a.by)} đăng thông báo toàn công ty — cần bạn duyệt trước khi mọi người thấy.`, `${esc(a.by)}님이 전사 공지를 등록했습니다 — 승인 후 전 직원에게 공개됩니다.`)}</span><span class="spacer"></span><button class="btn sm ghost bad-t" data-rv="${esc(a.id)}" data-ok="0">${L2('Không duyệt', '반려')}</button><button class="btn sm primary" data-rv="${esc(a.id)}" data-ok="1">${ic('check')}${L2('Duyệt & đăng', '승인·게시')}</button></div>` : ''}
         ${a.status && a.review && a.review.note ? `<div class="small muted" data-noi18n>${L2('Ghi chú duyệt', '승인 메모')}: ${esc(a.review.note)} (${esc(a.review.by)})</div>` : ''}
         <div class="body rich">${richHtml(a.body)}</div>
+        ${(a.files || []).length ? `<div class="ann-files">${a.files.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener" class="ann-file">${ic('file')}<span data-noi18n>${esc(f.name)}</span></a>`).join('')}</div>` : ''}
         <div class="ann-rx" data-rx="${esc(a.id)}">${ANN_EMOJI.map(em => { const n = (a.react || {})[em] || 0, on = (a.myReact || []).includes(em); return `<button class="rx ${on ? 'on' : ''} ${n ? '' : 'z'}" data-em="${em}" title="${on ? 'Bỏ cảm xúc' : 'Thả cảm xúc'}">${em}${n ? `<b>${n}</b>` : ''}</button>`; }).join('')}
           <span class="spacer"></span>${a.views != null ? `<button class="btn sm ghost" data-stats="${esc(a.id)}">${ic('eye')}${a.views} đã xem</button>` : ''}<button class="btn sm ghost" data-link="${esc(a.id)}" title="Sao chép link thông báo">${ic('ext')}Link</button></div>
         <div class="meta"><span class="pill ${a.cat === 'Khẩn' ? 'bad' : a.cat === 'Nhân sự' ? 'info' : a.cat === 'Sự kiện' ? 'ok' : ''}">${esc(a.cat)}</span>${annScopePill(a)}<span>${esc(a.by)}</span><span>${vnDateTime(a.date)}</span>
@@ -1958,9 +1961,15 @@ VIEWS.thongbao = async el => {
       <div class="field"><label>Gửi đến</label><div class="chips" id="an-sc">${[['team','Team của tôi'],['custom','Chọn bộ phận / nhân viên'],['all','Toàn công ty']].map(([k, l]) => `<button type="button" class="chip ${(a.scope || (full ? 'all' : 'team')) === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
         <div id="an-scx" class="small muted" style="margin-top:6px"></div></div>
       <div id="an-pick" hidden></div>
+      <div class="field"><label>${L2('File đính kèm', '첨부파일')} <span class="small muted">${L2('(tối đa 10 file, mỗi file 10MB)', '(최대 10개, 파일당 10MB)')}</span></label>
+        <div class="ann-files" id="an-fl"></div><input type="file" class="input" id="an-f" multiple></div>
       ${a.id ? '' : `<label class="check"><input type="checkbox" id="an-m"> Gửi email cho người nhận (kèm link xem trên intranet)</label>`}`,
       `<button class="btn ghost" data-close>Huỷ</button><button class="btn primary" id="an-s">${a.id ? 'Lưu' : 'Đăng'}</button>`);
     rteInit($('#an-ed', m.el), a.body || '');
+    let files = (a.files || []).slice();
+    const drawF = () => { $('#an-fl', m.el).innerHTML = files.map((f, i) => `<span class="ann-file">${ic('file')}<span data-noi18n>${esc(f.name)}</span><button type="button" class="x" data-rmf="${i}" title="${L2('Bỏ file', '삭제')}">×</button></span>`).join(''); };
+    drawF();
+    $('#an-fl', m.el).onclick = e => { const b = e.target.closest('[data-rmf]'); if (b) { files.splice(+b.dataset.rmf, 1); drawF(); } };
     let scope = a.scope || (full ? 'all' : 'team'), selD = new Set(a.scope === 'custom' ? a.depts || [] : []), selE = new Set(a.scope === 'custom' ? a.emps || [] : []), TG = null, q = '';
     const scx = () => { $('#an-scx', m.el).innerHTML = scope === 'all' ? (full ? 'Mọi nhân viên đều thấy.' : `<b style="color:var(--warn)">Thông báo toàn công ty cần quản lý duyệt trước khi mọi người thấy.</b>`)
         : scope === 'team' ? 'Chỉ nhân viên trong team của bạn thấy.' : 'Chỉ bộ phận / nhân viên được chọn thấy.';
@@ -1981,7 +1990,16 @@ VIEWS.thongbao = async el => {
     $('#an-s', m.el).onclick = async ev => { const btn1 = ev.currentTarget; busy(btn1, true); try { const em = !a.id && $('#an-m') && $('#an-m').checked; busy(ev.currentTarget, true, em ? 'Đang đăng & gửi email…' : 'Đang lưu…');
       if (em && scope === 'all' && full && !confirm('Đăng và gửi email cho TOÀN BỘ nhân viên?')) { busy(btn1, false); return; }
       if (scope === 'custom' && !selD.size && !selE.size) { toast('Chọn ít nhất 1 bộ phận hoặc 1 nhân viên', 'err'); busy(btn1, false); return; }
-      const r = await call('ann.save', { id:a.id, title:$('#an-t').value, body:rteValue($('#an-ed', m.el)), cat:$('#an-c').value, pinned: !!($('#an-p') && $('#an-p').checked), email: em, scope, depts:[...selD], emps:[...selE] });
+      const fin = $('#an-f', m.el).files;
+      if (files.length + fin.length > 10) throw new Error(L2('Tối đa 10 file', '최대 10개'));
+      for (const file of fin) {
+        if (file.size > 10 * 1024 * 1024) throw new Error(file.name + ': ' + L2('file tối đa 10MB', '파일당 최대 10MB'));
+        busy(btn1, true, L2('Đang tải file… ', '파일 업로드 중… ') + file.name);
+        const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(file); });
+        files.push({ name: file.name, url: (await call('req.upload', { name: file.name, mime: file.type, data: b64 })).url });
+      }
+      $('#an-f', m.el).value = ''; drawF();
+      const r = await call('ann.save', { files, id:a.id, title:$('#an-t').value, body:rteValue($('#an-ed', m.el)), cat:$('#an-c').value, pinned: !!($('#an-p') && $('#an-p').checked), email: em, scope, depts:[...selD], emps:[...selE] });
       if (Array.isArray(r)) S.ann = r; else { S.ann = r.list; if (r.pending) toast(L2('Đã gửi — thông báo toàn công ty sẽ hiện sau khi quản lý duyệt', '전사 공지는 관리자 승인 후 게시됩니다'));
         if (r.mailError) toast('Đã đăng, nhưng chưa gửi được email: ' + r.mailError, 'err');
         else if (r.mail) toast(`Đã gửi email tới ${r.mail.sent} địa chỉ${r.mail.missing ? ` · ${r.mail.missing} người chưa có email` : ''}`); }
