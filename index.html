@@ -934,7 +934,7 @@ const KO = {
 'Thông tin nhân viên được điền sẵn, bạn chỉ cần điền phần còn lại.':'직원 정보는 자동 입력됩니다. 나머지만 작성하세요.','Phép năm, không lương, trừ OT':'연차, 무급, OT 차감',
 'Đi trễ / Về sớm':'지각 / 조퇴','Báo đi trễ, về sớm':'지각 · 조퇴 신고','OT bù giờ hoặc tính lương':'OT 보상휴가 또는 수당','Quên check-in / check-out':'출근 · 퇴근 체크 누락',
 'Công tác ngoài':'외근','Làm việc bên ngoài công ty':'회사 외부 근무','Chấm công ngoài':'외부 출퇴근','Chấm công khi không ở văn phòng':'사무실 외 출퇴근 기록',
-'Điều chỉnh giờ làm':'근무시간 조정','Ra ngoài giữa giờ':'근무 중 외출','Việc riêng trong giờ làm':'근무 중 개인 용무','Giờ ra ngoài':'외출 시간','Giờ quay lại':'복귀 시간','Số giờ tính trừ':'차감 시간','* Tính đúng số phút ra ngoài (không làm tròn, không tính giờ nghỉ trưa 12:00–13:30). TRỪ OT: trừ vào quỹ OT · TRỪ LƯƠNG: kế toán trừ vào lương.':'* 외출 시간은 실제 분 단위로 계산됩니다 (올림 없음, 점심시간 12:00–13:30 제외). OT 차감: OT 잔여시간에서 차감 · 급여 차감: 회계팀이 급여에서 차감합니다.','Đổi ca, đổi giờ làm trong ngày':'근무 교대 · 시간 변경','Họ và tên':'성명','Phòng ban · Vị trí':'부서 · 직위',
+'Điều chỉnh giờ làm':'근무시간 조정','Ra ngoài giữa giờ':'근무 중 외출','Việc riêng trong giờ làm':'근무 중 개인 용무','Giờ ra ngoài':'외출 시간','Giờ quay lại':'복귀 시간','Số giờ tính trừ':'차감 시간','* Tính đúng số phút ra ngoài (không làm tròn, không tính giờ nghỉ trưa 11:50–13:30). TRỪ OT: trừ vào quỹ OT · TRỪ LƯƠNG: kế toán trừ vào lương.':'* 외출 시간은 실제 분 단위로 계산됩니다 (올림 없음, 점심시간 11:50–13:30 제외). OT 차감: OT 잔여시간에서 차감 · 급여 차감: 회계팀이 급여에서 차감합니다.','Đổi ca, đổi giờ làm trong ngày':'근무 교대 · 시간 변경','Họ và tên':'성명','Phòng ban · Vị trí':'부서 · 직위',
 'Buổi nghỉ':'휴가 구분','Loại phép':'휴가 종류','Từ ngày':'시작일','Đến ngày':'종료일','Tổng số ngày nghỉ':'총 휴가 일수','Lý do xin nghỉ':'휴가 사유','Giờ vào trễ / giờ về':'지각 · 조퇴 시간',
 'Hình thức trừ':'차감 방법','Lý do':'사유','Loại OT':'OT 유형','Ngày OT':'OT 날짜','Tổng số giờ':'총 시간','Từ giờ':'시작 시간','Đến giờ':'종료 시간','Nội dung công việc / lý do':'업무 내용 / 사유',
 'Giờ thực tế':'실제 시간','Nơi công tác':'외근 장소','Nơi chấm công':'출퇴근 장소','Ghi chú thêm':'추가 메모','File đính kèm':'첨부 파일','Giấy khám bệnh, email xác nhận… tối đa 10MB':'진단서, 확인 메일 등 최대 10MB',
@@ -2899,7 +2899,7 @@ const DT = {
   ngoai:{ label:'Ra ngoài giữa giờ', icon:'logout', desc:'Việc riêng trong giờ làm', fields:[
     { k:'ngay', l:'Ngày', t:'date', req:1 }, { k:'tong', l:'Số giờ tính trừ', t:'text', ro:1 },
     { k:'tu', l:'Giờ ra ngoài', t:'time', req:1 }, { k:'den', l:'Giờ quay lại', t:'time', req:1 },
-    { k:'tru', l:'Hình thức trừ', t:'chips', o:O.tru, req:1, full:1, note:'* Tính đúng số phút ra ngoài (không làm tròn, không tính giờ nghỉ trưa 12:00–13:30). TRỪ OT: trừ vào quỹ OT · TRỪ LƯƠNG: kế toán trừ vào lương.' },
+    { k:'tru', l:'Hình thức trừ', t:'chips', o:O.tru, req:1, full:1, note:'* Tính đúng số phút ra ngoài (không làm tròn, không tính giờ nghỉ trưa 11:50–13:30). TRỪ OT: trừ vào quỹ OT · TRỪ LƯƠNG: kế toán trừ vào lương.' },
     { k:'lydo', l:'Lý do', t:'textarea', req:1, full:1 } ]}
 };
 const DTH = { nghi:'peach', tre:'sky', ot:'lilac', quen:'rose', congtac:'mint', ccngoai:'sand', dieuchinh:'sky', ngoai:'rose' };
@@ -2980,7 +2980,7 @@ VIEWS.dontu = async el => {
         if (a && z && z >= a) { let n = 0; for (let d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && !holMap(null)[isoDate(d)]) n++; if (/NỬA/.test(val('buoi'))) n *= 0.5; set('tong', fmtNum(n) + ' ngày'); } else set('tong', '');
       }
       if (type === 'ot') { const a = val('tu'), z = val('den'); if (a && z) { const [h1, m1] = a.split(':').map(Number), [h2, m2] = z.split(':').map(Number); const h = (h2 * 60 + m2 - h1 * 60 - m1) / 60; set('tong', h > 0 ? fmtNum(h) + ' giờ' : ''); } }
-      if (type === 'ngoai') { const a = val('tu'), z = val('den'); if (a && z) { const [h1, m1] = a.split(':').map(Number), [h2, m2] = z.split(':').map(Number); const A = h1 * 60 + m1, Z = h2 * 60 + m2, L1 = 720, L2 = 810; const m = Z - A - Math.max(0, Math.min(Z, L2) - Math.max(A, L1));   // bỏ giờ nghỉ trưa 12:00–13:30 set('tong', m > 0 ? `${n2(Math.round(m / 60 * 100) / 100)} giờ (${m} phút)` : ''); } else set('tong', ''); }
+      if (type === 'ngoai') { const a = val('tu'), z = val('den'); if (a && z) { const [h1, m1] = a.split(':').map(Number), [h2, m2] = z.split(':').map(Number); const A = h1 * 60 + m1, Z = h2 * 60 + m2, L1 = 710, L2 = 810; const m = Z - A - Math.max(0, Math.min(Z, L2) - Math.max(A, L1));   // bỏ giờ nghỉ trưa 11:50–13:30 set('tong', m > 0 ? `${n2(Math.round(m / 60 * 100) / 100)} giờ (${m} phút)` : ''); } else set('tong', ''); }
     };
     f.addEventListener('input', calc); f.addEventListener('change', e => { if (type === 'nghi' && e.target.dataset.k === 'tu' && val('den') < val('tu')) set('den', val('tu')); calc(); });
     let phepBal = S.phepBal;   // số phép còn lại (tải 1 lần) – hết phép thì không cho gửi đơn phép năm
