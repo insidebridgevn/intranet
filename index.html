@@ -1309,7 +1309,7 @@ function modal(title, bodyHtml, actions){
 
 function busy(btn, on, label){
   if (!btn) return;
-  if (on) { btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = label || 'Đang xử lý…'; }
+  if (on) { if (!btn.disabled || !btn.dataset.html) btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = label || 'Đang xử lý…'; }   // đang bận thì giữ nhãn gốc để nhả nút trả đúng chữ
   else { btn.disabled = false; if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
 }
 
