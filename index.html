@@ -2980,7 +2980,7 @@ VIEWS.dontu = async el => {
         if (a && z && z >= a) { let n = 0; for (let d = new Date(a); d <= z; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && !holMap(null)[isoDate(d)]) n++; if (/NỬA/.test(val('buoi'))) n *= 0.5; set('tong', fmtNum(n) + ' ngày'); } else set('tong', '');
       }
       if (type === 'ot') { const a = val('tu'), z = val('den'); if (a && z) { const [h1, m1] = a.split(':').map(Number), [h2, m2] = z.split(':').map(Number); const h = (h2 * 60 + m2 - h1 * 60 - m1) / 60; set('tong', h > 0 ? fmtNum(h) + ' giờ' : ''); } }
-      if (type === 'ngoai') { const a = val('tu'), z = val('den'); if (a && z) { const [h1, m1] = a.split(':').map(Number), [h2, m2] = z.split(':').map(Number); const A = h1 * 60 + m1, Z = h2 * 60 + m2, L1 = 710, L2 = 810; const m = Z - A - Math.max(0, Math.min(Z, L2) - Math.max(A, L1));   // bỏ giờ nghỉ trưa 11:50–13:30 set('tong', m > 0 ? `${n2(Math.round(m / 60 * 100) / 100)} giờ (${m} phút)` : ''); } else set('tong', ''); }
+      if (type === 'ngoai') { const a = val('tu'), z = val('den'); if (a && z) { const [h1, m1] = a.split(':').map(Number), [h2, m2] = z.split(':').map(Number); const A = h1 * 60 + m1, Z = h2 * 60 + m2, L1 = 710, L2 = 810; const m = Z - A - Math.max(0, Math.min(Z, L2) - Math.max(A, L1)); set('tong', m > 0 ? `${n2(Math.round(m / 60 * 100) / 100)} giờ (${m} phút)` : ''); } else set('tong', ''); }
     };
     f.addEventListener('input', calc); f.addEventListener('change', e => { if (type === 'nghi' && e.target.dataset.k === 'tu' && val('den') < val('tu')) set('den', val('tu')); calc(); });
     let phepBal = S.phepBal;   // số phép còn lại (tải 1 lần) – hết phép thì không cho gửi đơn phép năm
