@@ -361,10 +361,8 @@ html.embed .emb-hide{display:none!important}
 
 <style>
 /* mỗi hạng mục vừa 1 màn hình: 4 thẻ / hàng, ảnh co theo chiều cao màn hình, bỏ ô tìm kiếm */
-.aw{scroll-margin-top:78px;margin:14px 0}
-.steps{scrollbar-width:none;flex-wrap:nowrap}.steps::-webkit-scrollbar{display:none}
-.steps a{padding:4px 12px 4px 4px;font-size:12.5px;min-height:40px}.steps a i{width:28px;height:28px}
-.steps .sb{min-height:44px;font-size:15px;padding:0 18px}
+html{scroll-snap-type:y proximity}
+.aw{scroll-snap-align:start;scroll-margin-top:64px;margin:14px 0}
 .aw .srch{display:none}
 .awh{padding:12px clamp(14px,2.4vw,22px);gap:12px}
 .num{font-size:clamp(40px,4.6vw,60px)}
@@ -378,6 +376,7 @@ html.embed .emb-hide{display:none!important}
 .cand .ci b{font-size:14.5px;line-height:1.25}
 .cand .ci span{font-size:12px;line-height:1.3}
 .cand .tick{top:6px;right:6px;width:28px;height:28px;font-size:15px}
+@media(min-width:761px){.grid.g3{max-width:calc((100% - 30px) * .75 + 20px);margin:0 auto}.grid.g3 .cand{flex-basis:calc((100% - 20px) / 3)}}
 @media(max-width:760px){.grid{gap:8px}.grid .cand{flex-basis:calc((100% - 16px) / 3);padding:8px 4px}.fav{width:clamp(62px,20vw,92px)}.cand .ci b{font-size:12.5px}.cand .ci span{font-size:10.5px}.awh p{font-size:12.5px}.cand .tick{width:24px;height:24px;font-size:13px}}
 </style>
 
@@ -493,7 +492,7 @@ function renderVote(){
     const list = data.cands[a.k].filter(s => !qq || (s.n + ' ' + s.d + ' ' + s.p).toLowerCase().includes(qq));
     return `<section class="aw" id="aw-${a.k}"><div class="awh"><div class="num">0${AW.indexOf(a) + 1}.</div><div><h4>${esc(a.n)}<em>${esc(a[L][0])}</em></h4><p>${esc(a[L][1])}</p></div><div class="cnt ${sel.length ? 'full' : ''}">${esc(t('sel')(sel.length))}</div></div>
       <div class="awb"><input class="srch" data-k="${a.k}" placeholder="${esc(t('srch'))}" value="${esc(q[a.k] || '')}">
-      <div class="grid">${list.map(s => { const on = sel.includes(s.id); return `<button class="cand ${on ? 'on' : ''} ${full && !on ? 'dim' : ''}" data-k="${a.k}" data-id="${s.id}" aria-pressed="${on}">${fav(s)}<div class="ci"><b>${esc(s.n)}</b><span class="ro">${esc(s.p)}</span><span>${esc(s.d)}</span></div><span class="tick">${on ? sel.indexOf(s.id) + 1 : ''}</span></button>`; }).join('')}</div></div></section>`;
+      <div class="grid${list.length===5||list.length===6?' g3':''}">${list.map(s => { const on = sel.includes(s.id); return `<button class="cand ${on ? 'on' : ''} ${full && !on ? 'dim' : ''}" data-k="${a.k}" data-id="${s.id}" aria-pressed="${on}">${fav(s)}<div class="ci"><b>${esc(s.n)}</b><span class="ro">${esc(s.p)}</span><span>${esc(s.d)}</span></div><span class="tick">${on ? sel.indexOf(s.id) + 1 : ''}</span></button>`; }).join('')}</div></div></section>`;
   }).join('') + `<div class="sub"><button class="btn go" id="rv2" ${left ? 'disabled' : ''}>${esc(left ? t('need')(left) : t('review'))}</button></div>`;
   ['rv1', 'rv2'].forEach(id => $(id).onclick = review);
 }
