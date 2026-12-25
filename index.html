@@ -867,7 +867,7 @@ const KO = {
 'Thắc mắc về phiếu lương này':'이 급여명세서 문의','Ngày công':'근무일','OT / phép':'OT / 연차','Thuế & bảo hiểm':'세금 · 보험','Ghi rõ khoản nào, số bạn nghĩ là đúng…':'어떤 항목인지, 맞다고 생각하는 금액을 적어주세요…',
 'Gửi cho kế toán':'회계팀에 보내기','Kế toán xem trong Cổng kế toán (tab Phản hồi NV). Chỉ bạn và kế toán thấy nội dung này.':'회계팀이 확인합니다. 본인과 회계팀만 볼 수 있습니다.','Đã gửi thắc mắc cho kế toán':'회계팀에 문의를 보냈습니다',
 'Phiếu lương sẽ hiện ở đây khi kế toán phát hành lương tháng.':'회계팀이 급여를 발행하면 여기에 표시됩니다.','Viết rõ thắc mắc hơn một chút nhé':'문의 내용을 조금 더 자세히 적어주세요',
-'Trang chủ':'홈','Thông báo':'공지사항', 'Secret Santa':'시크릿 산타', 'Giáng sinh IBVN 2026':'IBVN 크리스마스 2026', 'Bốc thăm tặng quà Giáng sinh':'크리스마스 선물 교환 추첨','Bảng lương':'급여명세서','Lịch sử chấm công':'출퇴근 기록','Đăng ký phòng họp':'회의실 예약',
+'Trang chủ':'홈','Thông báo':'공지사항', 'Secret Santa':'시크릿 산타', 'Bình chọn YEP':'YEP 투표', 'Year End Party 2026 · We Bridge, You Shine':'Year End Party 2026 · We Bridge, You Shine', 'Bình chọn 4 giải thưởng cuối năm':'연말 4개 부문 시상 투표', 'Giáng sinh IBVN 2026':'IBVN 크리스마스 2026', 'Bốc thăm tặng quà Giáng sinh':'크리스마스 선물 교환 추첨','Bảng lương':'급여명세서','Lịch sử chấm công':'출퇴근 기록','Đăng ký phòng họp':'회의실 예약',
 'Đơn từ nhân sự':'인사 신청서','Đơn cần duyệt':'결재 문서','Mua hàng nội bộ':'임직원 구매','Tuyển dụng':'채용','Đánh giá nhân sự':'인사 평가',
 'Góp ý trang web':'의견 보내기','Quản trị hệ thống':'시스템 관리','Cài đặt tài khoản':'계정 설정','Tổng quan':'개요','Của tôi':'내 정보',
 'Đơn từ & phê duyệt':'신청 · 결재','Tiện ích':'바로가기','Quản trị':'관리','Tài khoản':'계정','Đăng xuất':'로그아웃','Trang':'페이지',
@@ -1130,6 +1130,7 @@ document.documentElement.lang = LANG;
 
 /* ---------- Icons ---------- */
 const IC = {
+  star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/>',
   home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   wallet:'<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10.5h18"/><path d="M16 15h2"/><path d="M6.5 6V5a2 2 0 0 1 2-2H17"/>',
@@ -1322,7 +1323,8 @@ const NAV = [
   { group:'Tổng quan', items:[
     { key:'home', label:'Trang chủ', icon:'home', sub:'Tổng quan hôm nay' },
     { key:'thongbao', label:'Thông báo', icon:'bell', sub:'Tin tức & thông báo nội bộ', desc:'Tin mới từ công ty, nhân sự, sự kiện' },
-    { key:'santa', label:'Secret Santa', icon:'gift', sub:'Giáng sinh IBVN 2026', desc:'Bốc thăm tặng quà Giáng sinh', show: () => !!(S.links && S.links.santa) } ]},
+    { key:'santa', label:'Secret Santa', icon:'gift', sub:'Giáng sinh IBVN 2026', desc:'Bốc thăm tặng quà Giáng sinh', show: () => !!(S.links && S.links.santa) },
+    { key:'binhchon', label:'Bình chọn YEP', icon:'star', sub:'Year End Party 2026 · We Bridge, You Shine', desc:'Bình chọn 4 giải thưởng cuối năm', show: () => !!(S.links && S.links.yep) } ]},
   { group:'Của tôi', items:[
     { key:'luong', label:'Bảng lương', icon:'wallet', sub:'Phiếu lương hằng tháng', desc:'Xem phiếu lương các tháng' },
     { key:'chamcong', label:'Lịch sử chấm công', icon:'clock', sub:'Giờ vào / ra từ khóa cửa TTLock', desc:'Giờ vào, giờ ra từng ngày' },
@@ -1344,6 +1346,7 @@ const NAV = [
 const PAGE = {}; NAV.forEach(g => g.items.forEach(it => PAGE[it.key] = it));
 PAGE.duyet.bare = true;
 PAGE.santa.bare = true;
+PAGE.binhchon.bare = true;
 PAGE.caidat = { key:'caidat', label:'Cài đặt tài khoản', icon:'settings', sub:'Thông tin cá nhân & mật khẩu' };
 
 /* ---------- Xem với tư cách (admin) ---------- */
@@ -1535,7 +1538,7 @@ function renderForceChange(){
 }
 
 /* ---------- Shell ---------- */
-const HUE = { nhansu:'rose', home:'peach', thongbao:'rose', luong:'mint', chamcong:'sky', phonghop:'lilac', dontu:'peach', duyet:'mint', muahang:'sand', tuyendung:'sky', danhgia:'lilac', gopy:'rose', admin:'sand', caidat:'peach' };
+const HUE = { binhchon:'rose', nhansu:'rose', home:'peach', thongbao:'rose', luong:'mint', chamcong:'sky', phonghop:'lilac', dontu:'peach', duyet:'mint', muahang:'sand', tuyendung:'sky', danhgia:'lilac', gopy:'rose', admin:'sand', caidat:'peach' };
 const groupOf = key => (NAV.find(g => g.items.some(i => i.key === key)) || { group:'Tài khoản' }).group;
 const nrm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
@@ -2143,6 +2146,13 @@ VIEWS.duyet = async el => {
   $('#dy-r').onclick = () => { $('#dy-f').innerHTML = skel(1, 420); load(''); };
   $('#dy-o').onclick = async () => { const w = window.open('', '_blank'); try { const url = await ticket(''); if (w) w.location.href = url.replace('embed=1&', ''); else location.href = url; } catch(err) { if (w) w.close(); toast(err.message, 'err'); } };
   await load(code);
+};
+/* Bình chọn YEP: trang riêng binhchon.html (dùng sẵn phiên đăng nhập intranet) */
+const YEP_URL = IS_GAS ? 'https://insidebridgevn.github.io/intranet/binhchon.html' : 'binhchon.html';
+VIEWS.binhchon = async el => {
+  el.innerHTML = `<div class="launch"><div class="big">${ic('star')}</div><div><h3>${L2('Bình chọn giải thưởng YEP 2026', 'YEP 2026 시상 투표')}</h3><p>${L2('Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. Mỗi người bình chọn 1 lần, mỗi hạng mục 1–2 người.', 'Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. 1인 1회, 부문별 1~2명 선택.')}</p>
+    <a class="btn lg white" href="${YEP_URL}" ${IS_GAS ? 'target="_blank" rel="noopener"' : ''}>${ic('star')}${L2('Vào trang bình chọn', '투표 페이지로 이동')}</a></div></div>`;
+  if (!IS_GAS) location.href = YEP_URL;
 };
 VIEWS.muahang = async el => {
   if (!S.links.muahang) return embedView(el, { title:'Mua hàng nội bộ', icon:'bag', url:'' });
