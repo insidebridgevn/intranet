@@ -341,6 +341,24 @@ html.embed .emb-hide{display:none!important}
 @media(max-width:700px){.hero{min-height:auto;padding-bottom:40px}.cL,.cR{opacity:.35}.ht{max-width:calc(100% - 40px)}.cL{left:-90px}.cR{right:-100px}main.wrap{max-width:100%}}
 </style>
 
+<style>
+/* thẻ ứng cử viên dạng đứng, ảnh to trong khung burgundy */
+.grid{gap:16px}
+.grid .cand{flex:0 1 calc((100% - 32px) / 3);min-width:min(100%,200px);flex-direction:column;align-items:center;text-align:center;padding:18px 12px 16px;gap:8px;border-radius:22px}
+@media(max-width:760px){.grid .cand{flex-basis:calc((100% - 16px) / 2);min-width:0}}
+@media(max-width:380px){.grid .cand{flex-basis:100%}}
+.cand .ci b{font-size:16px}
+.cand .ci span{font-size:12.5px}
+.fav{position:relative;display:block;width:clamp(120px,14vw,168px);aspect-ratio:1;flex:none}
+.fav .ini,.fav .ph{position:absolute;left:8.5%;top:8.5%;width:83%;height:83%;border-radius:50%}
+.fav .ini{display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff8ec,#f3e2cc);color:var(--bur);font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(30px,3.4vw,42px)}
+.fav .ph{object-fit:cover;background:#f3e2cc}
+.fav .fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(125,15,29,.18))}
+.cand.on .fav .fr{filter:drop-shadow(0 0 10px rgba(232,196,106,.9)) drop-shadow(0 6px 10px rgba(125,15,29,.25))}
+.cand .tick{top:10px;right:10px;width:34px;height:34px;font-size:18px}
+.cand:hover .fav{transform:translateY(-2px);transition:transform .15s}
+</style>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -432,6 +450,9 @@ setInterval(tick, 1000);
 let me = null, data = null, picks = {}, view = 'login', q = {}, PEOPLE = {};
 const COLORS = ['#7d0f1d', '#a31d2e', '#f26b1d', '#b8862f', '#5a0912', '#c9502a', '#8e5a1e', '#9b2335'];
 const av = s => { const w = s.n.split(' '), ini = (w[w.length - 2] ? w[w.length - 2][0] : '') + w[w.length - 1][0]; let h = 0; for (const c of s.id) h = (h * 31 + c.charCodeAt(0)) % 997; return `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(ini.toUpperCase())}</div>`; };
+/* ảnh nhân viên trong khung burgundy – ảnh riêng cho trang awards (awards/IBVN00xxx.jpg), không dùng ảnh hồ sơ */
+const fav = s => { const w = s.n.split(' '), ini = ((w[w.length - 2] || ' ')[0] + w[w.length - 1][0]).toUpperCase();
+  return `<span class="fav"><span class="ini">${esc(ini)}</span><img class="ph" src="awards/${esc(s.id)}.jpg?v=1" alt="" loading="lazy" onerror="this.remove()"><img class="fr" src="awards/frame.webp" alt=""></span>`; };
 const byId = id => PEOPLE[id] || { id, n: id, d: '', p: '' };
 function show(v){ view = v; ['vLogin', 'vVote', 'vDone', 'vAdmin'].forEach(k => $(k).hidden = k !== 'v' + v[0].toUpperCase() + v.slice(1)); render(); }
 function render(){
@@ -450,7 +471,7 @@ function renderVote(){
     const list = data.cands[a.k].filter(s => !qq || (s.n + ' ' + s.d + ' ' + s.p).toLowerCase().includes(qq));
     return `<section class="aw" id="aw-${a.k}"><div class="awh"><div class="num">0${AW.indexOf(a) + 1}.</div><div><h4>${esc(a.n)}<em>${esc(a[L][0])}</em></h4><p>${esc(a[L][1])}</p></div><div class="cnt ${sel.length ? 'full' : ''}">${esc(t('sel')(sel.length))}</div></div>
       <div class="awb"><input class="srch" data-k="${a.k}" placeholder="${esc(t('srch'))}" value="${esc(q[a.k] || '')}">
-      <div class="grid">${list.map(s => { const on = sel.includes(s.id); return `<button class="cand ${on ? 'on' : ''} ${full && !on ? 'dim' : ''}" data-k="${a.k}" data-id="${s.id}" aria-pressed="${on}">${av(s)}<div><b>${esc(s.n)}</b><span class="ro">${esc(s.p)}</span><span>${esc(s.d)}</span></div><span class="tick">${on ? sel.indexOf(s.id) + 1 : ''}</span></button>`; }).join('')}</div></div></section>`;
+      <div class="grid">${list.map(s => { const on = sel.includes(s.id); return `<button class="cand ${on ? 'on' : ''} ${full && !on ? 'dim' : ''}" data-k="${a.k}" data-id="${s.id}" aria-pressed="${on}">${fav(s)}<div class="ci"><b>${esc(s.n)}</b><span class="ro">${esc(s.p)}</span><span>${esc(s.d)}</span></div><span class="tick">${on ? sel.indexOf(s.id) + 1 : ''}</span></button>`; }).join('')}</div></div></section>`;
   }).join('') + `<div class="sub"><button class="btn go" id="rv2" ${left ? 'disabled' : ''}>${esc(left ? t('need')(left) : t('review'))}</button></div>`;
   ['rv1', 'rv2'].forEach(id => $(id).onclick = review);
 }
