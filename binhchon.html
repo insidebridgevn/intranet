@@ -361,8 +361,10 @@ html.embed .emb-hide{display:none!important}
 
 <style>
 /* mỗi hạng mục vừa 1 màn hình: 4 thẻ / hàng, ảnh co theo chiều cao màn hình, bỏ ô tìm kiếm */
-html{scroll-snap-type:y proximity}
-.aw{scroll-snap-align:start;scroll-margin-top:64px;margin:14px 0}
+.aw{scroll-margin-top:78px;margin:14px 0}
+.steps{scrollbar-width:none;flex-wrap:nowrap}.steps::-webkit-scrollbar{display:none}
+.steps a{padding:4px 12px 4px 4px;font-size:12.5px;min-height:40px}.steps a i{width:28px;height:28px}
+.steps .sb{min-height:44px;font-size:15px;padding:0 18px}
 .aw .srch{display:none}
 .awh{padding:12px clamp(14px,2.4vw,22px);gap:12px}
 .num{font-size:clamp(40px,4.6vw,60px)}
