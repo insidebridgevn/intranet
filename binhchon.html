@@ -22,10 +22,11 @@ button,input{font:inherit;color:inherit}
 html,body{overflow-x:hidden;max-width:100%}
 html.embed .top{display:none!important}
 @media(max-width:700px){
- .cL,.cR{display:none!important}
- .hero{background:radial-gradient(120% 60% at 50% 0%,#fff 0,#fef8ec 60%) ,#fef8ec;padding-top:18px}
+ .hero{overflow:hidden!important}
+ .cL,.cR{display:block!important;position:absolute!important;top:0;height:100%!important;max-height:1100px;opacity:1!important;z-index:0}
+ .cL{left:-112px!important}.cR{right:-112px!important}
  html.embed .hero{padding-top:22px}
- .ht{max-width:calc(100% - 28px)!important;margin:0 auto}
+ .ht{max-width:calc(100% - 64px)!important;margin:0 auto}
  main.wrap{max-width:calc(100% - 20px)!important;margin-left:auto;margin-right:auto}
  #mus{width:42px!important;height:42px!important;right:10px!important;bottom:10px!important}
  #mus svg{width:20px;height:20px}
