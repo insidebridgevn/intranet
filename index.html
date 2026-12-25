@@ -317,6 +317,9 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .cal b.hol{white-space:normal;line-height:1.25;text-align:left}
 /* ===== Secret Santa ===== */
 .nav a.xm-nav{background:linear-gradient(90deg,rgba(214,40,57,.10),rgba(27,122,74,.10));color:#B3202F;font-weight:700}
+.nav a.aw-nav{background:linear-gradient(90deg,rgba(125,15,29,.12),rgba(217,173,90,.14));color:#7D0F1D;font-weight:800;letter-spacing:.3px}
+.nav a.aw-nav svg{color:#C9952F}.nav a.aw-nav.on{background:linear-gradient(135deg,#A31D2E,#7D0F1D);color:#fff;box-shadow:inset 0 0 0 1.5px #E8C46A}.nav a.aw-nav.on svg{color:#F3D98F}
+:root[data-theme=dark] .nav a.aw-nav{color:#F3B6BE}
 .nav a.xm-nav svg{color:#1B7A4A}.nav a.xm-nav.on{background:linear-gradient(135deg,#D62839,#1B7A4A);color:#fff}.nav a.xm-nav.on svg{color:#fff}
 .app:has(.xm) .main{background:radial-gradient(circle at 12% 8%,rgba(214,40,57,.09),transparent 35%),radial-gradient(circle at 88% 30%,rgba(27,122,74,.10),transparent 38%),radial-gradient(circle at 30% 95%,rgba(242,193,78,.12),transparent 40%)}
 .xm{--xr:#D62839;--xg:#1B7A4A;--xgd:#0F4D2E;--xy:#F2C14E;position:relative;display:grid;gap:18px;padding-bottom:30px}
@@ -867,7 +870,7 @@ const KO = {
 'Thắc mắc về phiếu lương này':'이 급여명세서 문의','Ngày công':'근무일','OT / phép':'OT / 연차','Thuế & bảo hiểm':'세금 · 보험','Ghi rõ khoản nào, số bạn nghĩ là đúng…':'어떤 항목인지, 맞다고 생각하는 금액을 적어주세요…',
 'Gửi cho kế toán':'회계팀에 보내기','Kế toán xem trong Cổng kế toán (tab Phản hồi NV). Chỉ bạn và kế toán thấy nội dung này.':'회계팀이 확인합니다. 본인과 회계팀만 볼 수 있습니다.','Đã gửi thắc mắc cho kế toán':'회계팀에 문의를 보냈습니다',
 'Phiếu lương sẽ hiện ở đây khi kế toán phát hành lương tháng.':'회계팀이 급여를 발행하면 여기에 표시됩니다.','Viết rõ thắc mắc hơn một chút nhé':'문의 내용을 조금 더 자세히 적어주세요',
-'Trang chủ':'홈','Thông báo':'공지사항', 'Secret Santa':'시크릿 산타', 'Bình chọn YEP':'YEP 투표', 'Year End Party 2026 · We Bridge, You Shine':'Year End Party 2026 · We Bridge, You Shine', 'Bình chọn 4 giải thưởng cuối năm':'연말 4개 부문 시상 투표', 'Giáng sinh IBVN 2026':'IBVN 크리스마스 2026', 'Bốc thăm tặng quà Giáng sinh':'크리스마스 선물 교환 추첨','Bảng lương':'급여명세서','Lịch sử chấm công':'출퇴근 기록','Đăng ký phòng họp':'회의실 예약',
+'Trang chủ':'홈','Thông báo':'공지사항', 'Secret Santa':'시크릿 산타', 'IBVN AWARDS 2026':'IBVN AWARDS 2026', 'Year End Party 2026 · We Bridge, You Shine':'Year End Party 2026 · We Bridge, You Shine', 'Bình chọn 4 giải thưởng cuối năm':'연말 4개 부문 시상 투표', 'Giáng sinh IBVN 2026':'IBVN 크리스마스 2026', 'Bốc thăm tặng quà Giáng sinh':'크리스마스 선물 교환 추첨','Bảng lương':'급여명세서','Lịch sử chấm công':'출퇴근 기록','Đăng ký phòng họp':'회의실 예약',
 'Đơn từ nhân sự':'인사 신청서','Đơn cần duyệt':'결재 문서','Mua hàng nội bộ':'임직원 구매','Tuyển dụng':'채용','Đánh giá nhân sự':'인사 평가',
 'Góp ý trang web':'의견 보내기','Quản trị hệ thống':'시스템 관리','Cài đặt tài khoản':'계정 설정','Tổng quan':'개요','Của tôi':'내 정보',
 'Đơn từ & phê duyệt':'신청 · 결재','Tiện ích':'바로가기','Quản trị':'관리','Tài khoản':'계정','Đăng xuất':'로그아웃','Trang':'페이지',
@@ -1323,8 +1326,8 @@ const NAV = [
   { group:'Tổng quan', items:[
     { key:'home', label:'Trang chủ', icon:'home', sub:'Tổng quan hôm nay' },
     { key:'thongbao', label:'Thông báo', icon:'bell', sub:'Tin tức & thông báo nội bộ', desc:'Tin mới từ công ty, nhân sự, sự kiện' },
-    { key:'santa', label:'Secret Santa', icon:'gift', sub:'Giáng sinh IBVN 2026', desc:'Bốc thăm tặng quà Giáng sinh', show: () => !!(S.links && S.links.santa) },
-    { key:'binhchon', label:'Bình chọn YEP', icon:'star', sub:'Year End Party 2026 · We Bridge, You Shine', desc:'Bình chọn 4 giải thưởng cuối năm', show: () => !!(S.links && S.links.yep) } ]},
+    { key:'binhchon', label:'IBVN AWARDS 2026', icon:'star', sub:'Year End Party 2026 · We Bridge, You Shine', desc:'Bình chọn 4 giải thưởng cuối năm', show: () => !!(S.links && S.links.yep) },
+    { key:'santa', label:'Secret Santa', icon:'gift', sub:'Giáng sinh IBVN 2026', desc:'Bốc thăm tặng quà Giáng sinh', show: () => !!(S.links && S.links.santa) } ]},
   { group:'Của tôi', items:[
     { key:'luong', label:'Bảng lương', icon:'wallet', sub:'Phiếu lương hằng tháng', desc:'Xem phiếu lương các tháng' },
     { key:'chamcong', label:'Lịch sử chấm công', icon:'clock', sub:'Giờ vào / ra từ khóa cửa TTLock', desc:'Giờ vào, giờ ra từng ngày' },
@@ -1604,7 +1607,7 @@ function renderNav(){
     const badge = it.key === 'thongbao' && unread ? `<span class="badge">${unread}</span><span class="badge-dot"></span>`
       : (nDt || nDy) ? `<span class="badge red" title="${esc(tip)}" data-noi18n>${nDt || nDy}</span><span class="badge-dot red"></span>` : '';
     const mt = maintOf(it.key) && !(S.links.maint.all && !isAdm()) ? `<span class="mt-tag" data-noi18n>${L2('Bảo trì', '점검')}</span>` : '';
-    return `<a data-go="${it.key}" class="${S.page === it.key ? 'on' : ''}${it.key === 'santa' ? ' xm-nav' : ''}" title="${esc(it.label)}${tip ? ' — ' + esc(tip) : ''}">${ic(it.icon)}<span class="lbl">${esc(it.label)}</span>${mt}${badge}${locked ? `<span class="lock">${ic('lock')}</span>` : ''}</a>`;
+    return `<a data-go="${it.key}" class="${S.page === it.key ? 'on' : ''}${it.key === 'santa' ? ' xm-nav' : it.key === 'binhchon' ? ' aw-nav' : ''}" title="${esc(it.label)}${tip ? ' — ' + esc(tip) : ''}">${ic(it.icon)}<span class="lbl">${esc(it.label)}</span>${mt}${badge}${locked ? `<span class="lock">${ic('lock')}</span>` : ''}</a>`;
   }).join('')).join('');
   { const tg = $('#sb-toggle'), B = S.badges || {}; if (tg) tg.classList.toggle('has-bdg', !!((B.miss || 0) + (B.dtNew || 0) + (B.duyet || 0))); }
   const dot = $('#bell-dot'); if (dot) { dot.hidden = !unread; dot.textContent = unread > 9 ? '9+' : unread; }
@@ -2150,7 +2153,7 @@ VIEWS.duyet = async el => {
 /* Bình chọn YEP: trang riêng binhchon.html (dùng sẵn phiên đăng nhập intranet) */
 const YEP_URL = IS_GAS ? 'https://insidebridgevn.github.io/intranet/binhchon.html' : 'binhchon.html';
 VIEWS.binhchon = async el => {
-  el.innerHTML = `<div class="launch"><div class="big">${ic('star')}</div><div><h3>${L2('Bình chọn giải thưởng YEP 2026', 'YEP 2026 시상 투표')}</h3><p>${L2('Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. Mỗi người bình chọn 1 lần, mỗi hạng mục 1–2 người.', 'Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. 1인 1회, 부문별 1~2명 선택.')}</p>
+  el.innerHTML = `<div class="launch"><div class="big">${ic('star')}</div><div><h3>IBVN AWARDS 2026</h3><p>${L2('Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. Mỗi người bình chọn 1 lần, mỗi hạng mục 1–2 người.', 'Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. 1인 1회, 부문별 1~2명 선택.')}</p>
     <a class="btn lg white" href="${YEP_URL}" ${IS_GAS ? 'target="_blank" rel="noopener"' : ''}>${ic('star')}${L2('Vào trang bình chọn', '투표 페이지로 이동')}</a></div></div>`;
   if (!IS_GAS) location.href = YEP_URL;
 };
