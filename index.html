@@ -2158,7 +2158,7 @@ VIEWS.duyet = async el => {
 const YEP_URL = IS_GAS ? 'https://insidebridgevn.github.io/intranet/binhchon.html' : 'binhchon.html';
 VIEWS.binhchon = async el => {
   const pg = el.closest('.page'); if (pg) { pg.style.maxWidth = 'none'; const back = () => { if (S.page !== 'binhchon') { pg.style.maxWidth = ''; removeEventListener('hashchange', back); } }; addEventListener('hashchange', back); }
-  el.innerHTML = `<div class="aw-wrap"><iframe class="aw-frame" src="${YEP_URL}?embed=1&lang=${LANG === 'ko' ? 'ko' : 'vi'}" title="IBVN AWARDS 2026" allow="autoplay; fullscreen"></iframe></div>`;
+  el.innerHTML = `<div class="aw-wrap"><iframe class="aw-frame" src="${YEP_URL}?embed=1&v=1225c&lang=${LANG === 'ko' ? 'ko' : 'vi'}" title="IBVN AWARDS 2026" allow="autoplay; fullscreen"></iframe></div>`;
 };
 VIEWS.muahang = async el => {
   if (!S.links.muahang) return embedView(el, { title:'Mua hàng nội bộ', icon:'bag', url:'' });
