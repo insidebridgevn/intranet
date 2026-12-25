@@ -17,6 +17,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam P
 button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* mobile: bỏ rèm hai bên, ẩn nút ngôn ngữ/giao diện khi nằm trong intranet */
+html,body{overflow-x:hidden;max-width:100%}
+html.embed .top{display:none!important}
+@media(max-width:700px){
+ .cL,.cR{display:none!important}
+ .hero{background:radial-gradient(120% 60% at 50% 0%,#fff 0,#fef8ec 60%) ,#fef8ec;padding-top:18px}
+ html.embed .hero{padding-top:22px}
+ .ht{max-width:calc(100% - 28px)!important;margin:0 auto}
+ main.wrap{max-width:calc(100% - 20px)!important;margin-left:auto;margin-right:auto}
+ #mus{width:42px!important;height:42px!important;right:10px!important;bottom:10px!important}
+ #mus svg{width:20px;height:20px}
+}
+</style>
 </head>
 <body>
 
@@ -462,7 +476,7 @@ const COLORS = ['#7d0f1d', '#a31d2e', '#f26b1d', '#b8862f', '#5a0912', '#c9502a'
 const av = s => { const w = s.n.split(' '), ini = (w[w.length - 2] ? w[w.length - 2][0] : '') + w[w.length - 1][0]; let h = 0; for (const c of s.id) h = (h * 31 + c.charCodeAt(0)) % 997; return `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(ini.toUpperCase())}</div>`; };
 /* ảnh nhân viên trong khung burgundy – ảnh riêng cho trang awards (awards/IBVN00xxx.jpg), không dùng ảnh hồ sơ */
 const fav = s => { const w = s.n.split(' '), ini = ((w[w.length - 2] || ' ')[0] + w[w.length - 1][0]).toUpperCase();
-  return `<span class="fav"><span class="ini">${esc(ini)}</span><img class="ph" src="awards/${esc(s.id)}.jpg?v=2" alt="" loading="lazy" onerror="this.remove()"><img class="fr" src="awards/frame.webp" alt=""></span>`; };
+  return `<span class="fav"><span class="ini">${esc(ini)}</span><img class="ph" src="awards/${esc(s.id)}.jpg?v=2" alt="" onerror="this.remove()"><img class="fr" src="awards/frame.webp" alt=""></span>`; };
 const byId = id => PEOPLE[id] || { id, n: id, d: '', p: '' };
 function show(v){ view = v; ['vLogin', 'vVote', 'vDone', 'vAdmin'].forEach(k => $(k).hidden = k !== 'v' + v[0].toUpperCase() + v.slice(1)); render(); }
 function render(){
