@@ -688,6 +688,9 @@ kbd{font:600 11px var(--fb);background:var(--surface-3);color:var(--text-2);bord
 .ps-row.total b{font-family:var(--fd);font-size:17px}
 .ps-notes{margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--text-2);display:grid;gap:4px}
 .embed.duyet{height:calc(100vh - 110px);min-height:560px}
+.aw-wrap{height:calc(100vh - 110px);min-height:560px;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(125,15,29,.14);background:#fef8ec}
+.aw-frame{display:block;width:100%;height:100%;border:0}
+@media(max-width:900px){.aw-wrap{height:calc(100dvh - 90px);border-radius:16px}}
 .embed.duyet iframe{background:transparent}
 
 /* ---------- Password rules ---------- */
@@ -2150,12 +2153,10 @@ VIEWS.duyet = async el => {
   $('#dy-o').onclick = async () => { const w = window.open('', '_blank'); try { const url = await ticket(''); if (w) w.location.href = url.replace('embed=1&', ''); else location.href = url; } catch(err) { if (w) w.close(); toast(err.message, 'err'); } };
   await load(code);
 };
-/* Bình chọn YEP: trang riêng binhchon.html (dùng sẵn phiên đăng nhập intranet) */
+/* IBVN AWARDS 2026: hiển thị ngay trong intranet (giống Secret Santa), dùng sẵn phiên đăng nhập */
 const YEP_URL = IS_GAS ? 'https://insidebridgevn.github.io/intranet/binhchon.html' : 'binhchon.html';
 VIEWS.binhchon = async el => {
-  el.innerHTML = `<div class="launch"><div class="big">${ic('star')}</div><div><h3>IBVN AWARDS 2026</h3><p>${L2('Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. Mỗi người bình chọn 1 lần, mỗi hạng mục 1–2 người.', 'Happy Virus · The Go-To Hero · Beyond Expectations · Hidden Gem. 1인 1회, 부문별 1~2명 선택.')}</p>
-    <a class="btn lg white" href="${YEP_URL}" ${IS_GAS ? 'target="_blank" rel="noopener"' : ''}>${ic('star')}${L2('Vào trang bình chọn', '투표 페이지로 이동')}</a></div></div>`;
-  if (!IS_GAS) location.href = YEP_URL;
+  el.innerHTML = `<div class="aw-wrap"><iframe class="aw-frame" src="${YEP_URL}?embed=1&lang=${LANG === 'ko' ? 'ko' : 'vi'}" title="IBVN AWARDS 2026" allow="autoplay; fullscreen"></iframe></div>`;
 };
 VIEWS.muahang = async el => {
   if (!S.links.muahang) return embedView(el, { title:'Mua hàng nội bộ', icon:'bag', url:'' });
