@@ -389,7 +389,7 @@ html{scroll-snap-type:y proximity}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MAX = 2;
-let OPEN = new Date(2026, 11, 28, 15, 0, 0), DEADLINE = new Date(2027, 0, 8, 23, 59, 59), OFF = 0;   // giờ lấy từ máy chủ (YEP_MO / YEP_HAN)
+let OPEN = new Date(2026, 11, 29, 10, 0, 0), DEADLINE = new Date(2027, 0, 8, 23, 59, 59), OFF = 0;   // giờ lấy từ máy chủ (YEP_MO / YEP_HAN)
 const NOW = () => new Date(Date.now() + OFF), isOpen = () => NOW() >= OPEN, isEnded = () => NOW() > DEADLINE;
 
 /* ---------- 4 hạng mục ---------- */
@@ -427,14 +427,14 @@ const API = {
 const T = {
   vi: { vt: 'Bình chọn giải thưởng', opensIn: 'Cổng bình chọn mở sau', closesIn: 'Thời gian bình chọn còn lại', soon: 'Cổng bình chọn chưa mở', soonp: 'Cổng sẽ mở lúc', when: '15:00 · 28/12/2026', demob: 'Xem trước (ban tổ chức)', loading: 'Đang tải…', nolog: 'Bạn chưa đăng nhập intranet', nologp: 'Đăng nhập intranet trước, rồi quay lại trang này để bình chọn.', tologin: 'Đăng nhập intranet', endedp: 'Cảm ơn bạn đã quan tâm. Hẹn gặp bạn tại Year End Party!', notyet: 'Cổng bình chọn chưa mở. Hẹn bạn lúc 15:00 ngày 28/12 nhé!', prev: 'CHẾ ĐỘ XEM TRƯỚC · cổng chưa mở, phiếu bầu sẽ không được lưu', prevDone: 'Đây là bản xem trước nên phiếu không được lưu.', openb: '✦ Mở màn ✦', openh: 'Bật loa để nghe nhạc nhé', vp: 'Hãy gửi lời ghi nhận đến những đồng nghiệp đã làm năm 2026 của chúng ta tỏa sáng hơn.', demo: 'Bản xem thử – phiếu chỉ lưu trên máy này.',
     lh: 'Đăng nhập để bình chọn', lp: 'Dùng Mã NV và mật khẩu intranet.', lid: 'Mã nhân viên', lpw: 'Mật khẩu', lgo: 'Vào bình chọn', res: 'Xem kết quả', out: '← Về intranet',
-    how: 'Cách bình chọn', r1: 'Mỗi hạng mục chọn 1 hoặc tối đa 2 người', r2: 'Chọn đủ cả 4 hạng mục, bấm “Xem lại & gửi”', r3: 'Mỗi nhân viên chỉ gửi 1 lần duy nhất, gửi rồi không sửa được', r4: 'Mở cổng 15:00 ngày 28/12/2026 · hạn chót 23:59 ngày 08/01/2027',
+    how: 'Cách bình chọn', r1: 'Mỗi hạng mục chọn 1 hoặc tối đa 2 người', r2: 'Chọn đủ cả 4 hạng mục, bấm “Xem lại & gửi”', r3: 'Mỗi nhân viên chỉ gửi 1 lần duy nhất, gửi rồi không sửa được', r4: 'Mở cổng {o} · hạn chót {c}',
     d: 'ngày', h: 'giờ', m: 'phút', s: 'giây', closed: 'Đã hết hạn bình chọn', srch: 'Tìm tên, vị trí hoặc phòng ban…', sel: (n) => `Đã chọn ${n}/${MAX}`, max: `Mỗi hạng mục chỉ chọn tối đa ${MAX} người`,
     review: 'Xem lại & gửi', need: n => `Còn ${n} hạng mục chưa chọn`, cfh: 'Xác nhận phiếu bầu', cfp: 'Mỗi người chỉ được gửi 1 lần. Sau khi gửi sẽ không sửa được nữa.', back: 'Xem lại', send: 'Gửi bình chọn',
     thx: 'Cảm ơn bạn đã bình chọn!', thxp: 'Phiếu của bạn đã được ghi nhận. Hẹn gặp bạn tại Year End Party để cùng chúc mừng những người tỏa sáng nhất!', yours: 'Phiếu của bạn', sentAt: 'Gửi lúc',
     bad: 'Sai Mã NV hoặc mật khẩu', dup: 'Bạn đã bình chọn rồi', late: 'Đã hết hạn bình chọn', adm: 'Kết quả bình chọn', admp: 'Chỉ chị Nhã Trân và sếp xem được trang này. Kết quả cập nhật theo thời gian thực.', voted: 'đã bình chọn', of: 'trên tổng', turnout: 'tỉ lệ tham gia', toVote: 'Về trang bình chọn', votes: 'phiếu', noVotes: 'Chưa có phiếu', sample: '(có kèm phiếu mẫu)' },
   ko: { openb: '✦ 막을 올리다 ✦', opensIn: '투표 시작까지', closesIn: '투표 마감까지', soon: '아직 투표가 시작되지 않았어요', soonp: '투표 시작', when: '2026년 12월 28일 15:00', demob: '미리보기 (운영진)', loading: '불러오는 중…', nolog: '인트라넷에 로그인하지 않았어요', nologp: '인트라넷에 먼저 로그인한 뒤 이 페이지로 돌아와 투표하세요.', tologin: '인트라넷 로그인', endedp: '관심 가져 주셔서 감사합니다. 연말파티에서 만나요!', notyet: '아직 투표가 시작되지 않았어요. 12월 28일 15:00에 만나요!', prev: '미리보기 모드 · 투표 시작 전이라 저장되지 않습니다', prevDone: '미리보기이므로 투표가 저장되지 않았습니다.', openh: '소리를 켜고 음악을 들어보세요',vt: '시상 투표', vp: '2026년을 더 빛나게 만들어 준 동료에게 감사의 마음을 전해 주세요.', demo: '미리보기 – 투표는 이 기기에만 저장됩니다.',
     lh: '로그인 후 투표하기', lp: '인트라넷 사번과 비밀번호를 사용하세요.', lid: '사번', lpw: '비밀번호', lgo: '투표하러 가기', res: '결과 보기', out: '← 인트라넷으로',
-    how: '투표 방법', r1: '부문별 1명 또는 최대 2명 선택', r2: '4개 부문을 모두 선택한 뒤 “확인 후 제출”', r3: '1인 1회만 제출 가능, 제출 후 수정 불가', r4: '시작 12월 28일 15:00 · 마감 2027년 1월 8일 23:59',
+    how: '투표 방법', r1: '부문별 1명 또는 최대 2명 선택', r2: '4개 부문을 모두 선택한 뒤 “확인 후 제출”', r3: '1인 1회만 제출 가능, 제출 후 수정 불가', r4: '시작 {o} · 마감 {c}',
     d: '일', h: '시간', m: '분', s: '초', closed: '투표가 마감되었습니다', srch: '이름·직책·부서 검색…', sel: (n) => `${n}/${MAX}명 선택`, max: `부문별 최대 ${MAX}명까지 선택할 수 있어요`,
     review: '확인 후 제출', need: n => `${n}개 부문이 남았어요`, cfh: '투표 확인', cfp: '1인 1회만 제출할 수 있으며 제출 후에는 수정할 수 없습니다.', back: '다시 보기', send: '투표 제출',
     thx: '투표해 주셔서 감사합니다!', thxp: '투표가 접수되었습니다. 연말파티에서 가장 빛난 동료들을 함께 축하해요!', yours: '나의 투표', sentAt: '제출 시간',
@@ -444,11 +444,12 @@ const QS = new URLSearchParams(location.search);
 if (QS.get('embed')) document.documentElement.classList.add('embed');
 let L = QS.get('lang') === 'ko' ? 'ko' : 'vi';
 const t = k => T[L][k];
+const fmtW = d => { const p = n => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())} ${L === 'ko' ? '' : 'ngày '}${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`; };
 function applyLang(){
   document.documentElement.lang = L;
   document.querySelectorAll('[data-i]').forEach(e => { const v = T[L][e.dataset.i]; if (typeof v === 'string') e.textContent = v; });
   $('lvi').classList.toggle('on', L === 'vi'); $('lko').classList.toggle('on', L === 'ko');
-  $('rules').innerHTML = ['r1', 'r2', 'r3', 'r4'].map((k, i) => `<li><b>${i + 1}</b><span>${esc(t(k))}</span></li>`).join('');
+  $('rules').innerHTML = ['r1', 'r2', 'r3', 'r4'].map((k, i) => `<li><b>${i + 1}</b><span>${esc(t(k).replace('{o}', fmtW(OPEN)).replace('{c}', fmtW(DEADLINE)))}</span></li>`).join('');
   tick(); render();
 }
 
@@ -523,7 +524,7 @@ async function boot(){
   if (!TOKEN) return;
   try { data = await API.get(); }
   catch (err) { $('loading').hidden = true; if (/đăng nhập|phiên|token|SESSION|LOGIN/i.test(err.message)) { $('nolog').hidden = false; } else $('lerr').textContent = err.message; return; }
-  OFF = data.now - Date.now(); OPEN = new Date(data.open); DEADLINE = new Date(data.close);
+  OFF = data.now - Date.now(); OPEN = new Date(data.open); DEADLINE = new Date(data.close); applyLang();
   me = data.me; me.pre = false;
   AW.forEach(a => (data.cands[a.k] || []).forEach(c => PEOPLE[c.id] = c));
   tick();
