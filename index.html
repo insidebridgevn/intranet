@@ -2648,7 +2648,7 @@ const HOL_DEF = (() => { const out = {}; '2026-01-01 Tết Dương lịch | 신�
   for (let d = parseISO(m[1]), e = parseISO(m[2] || m[1]), g = 0; d <= e && g < 31; g++, d.setDate(d.getDate() + 1)) out[isoDate(d)] = { vi, ko }; }); return out; })();
 const holMap = R => (R && R.holidays && Object.keys(R.holidays).length ? R.holidays : null) || (S.links && S.links.holidays && Object.keys(S.links.holidays).length ? S.links.holidays : null) || HOL_DEF;
 /* Ngày được về sớm (dùng khi máy chủ chưa gửi) – sửa ở ô VE_SOM_NGAY */
-const EARLY_DEF = { '2026-12-24': { mins: 120, vi: 'Về sớm 2 tiếng', ko: '2시간 조기 퇴근' } };
+const EARLY_DEF = { '2026-12-24': { mins: 120, vi: 'Về sớm 2 tiếng', ko: '2시간 조기 퇴근' }, '2026-12-25': { mins: 600, vi: 'Christmas event – không tính về sớm', ko: '크리스마스 이벤트 – 조기 퇴근 미적용' } };
 const earlyMap = R => (R && R.earlyDays && Object.keys(R.earlyDays).length ? R.earlyDays : null) || EARLY_DEF;
 const holLabel = h => LANG === 'ko' ? '공휴일: ' + (h.ko || h.vi) : 'Nghỉ lễ: ' + h.vi;
 /** Bảng số liệu tháng đã chốt theo bảng lương kế toán */
@@ -2725,7 +2725,7 @@ function attBuild(R){
       const offTag = hol ? holLabel(hol) : offs.length ? (amOff && pmOff ? 'Nghỉ cả ngày' : amOff ? 'Nghỉ buổi sáng' : pmOff ? 'Nghỉ buổi chiều' : 'Nghỉ phép') : '';
       const span = (x, y) => x != null && y != null && y > x ? y - x : 0;
       const hrsAll = mixed ? (span(ofA, ofB) + span(evA, evB)) || null : (a != null && b != null && b > a ? b - a : null);
-      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, pend, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? (allFree.has(e.id) ? L2('Tự do', '자유출퇴근') : L2('T7 tự do', '토 자유출퇴근')) : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (amOff ? L2('Nghỉ sáng · về ', '오전 휴무 · 퇴근 ') + attHM(R.gioRa) : sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, early: eD && !evOk.length && !free ? L2(eD.vi + ' · về ' + attHM(hm(Ra).slice(0, 5)), (eD.ko || '조기 퇴근') + ' · 퇴근 ' + attHM(hm(Ra).slice(0, 5))) : '', ev: evd, evTimes: !!evOk.length });
+      out.push({ day, e, ci, co, hrs: hrsAll, flags, mixed, paid, pend, of: r ? { in: r[2] || '', out: r[3] || '' } : null, evt: evOk.length ? { in: evIn, out: evOut } : null, edit: r ? r[5] || null : null, slot: evOk.length && !mixed ? 'Event' : mixed ? 'Event + VP' : free ? (allFree.has(e.id) ? L2('Tự do', '자유출퇴근') : L2('T7 tự do', '토 자유출퇴근')) : ca7 ? L2('Ca T7 ', '토 근무 ') + ca7.i + '–' + ca7.o : fx ? (amOff ? L2('Nghỉ sáng · về ', '오전 휴무 · 퇴근 ') + attHM(R.gioRa) : sl && ci ? sl.l : 'Linh hoạt') : '', need, dts, miss, offTag, early: eD && !evOk.length && !free ? (eD.mins >= 480 ? L2(eD.vi, eD.ko || '조기 퇴근 미적용') : L2(eD.vi + ' · về ' + attHM(hm(Ra).slice(0, 5)), (eD.ko || '조기 퇴근') + ' · 퇴근 ' + attHM(hm(Ra).slice(0, 5)))) : '', ev: evd, evTimes: !!evOk.length });
     });
   });
   return out;
