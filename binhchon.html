@@ -434,14 +434,14 @@ const API = {
 
 /* ---------- ngôn ngữ ---------- */
 const T = {
-  vi: { vt: 'Bình chọn giải thưởng', opensIn: 'Cổng bình chọn mở sau', closesIn: 'Thời gian bình chọn còn lại', soon: 'Cổng bình chọn chưa mở', soonp: 'Cổng sẽ mở lúc', when: '15:00 · 28/12/2026', demob: 'Xem trước (ban tổ chức)', loading: 'Đang tải…', nolog: 'Bạn chưa đăng nhập intranet', nologp: 'Đăng nhập intranet trước, rồi quay lại trang này để bình chọn.', tologin: 'Đăng nhập intranet', endedp: 'Cảm ơn bạn đã quan tâm. Hẹn gặp bạn tại Year End Party!', notyet: 'Cổng bình chọn chưa mở. Hẹn bạn lúc 15:00 ngày 28/12 nhé!', prev: 'CHẾ ĐỘ XEM TRƯỚC · cổng chưa mở, phiếu bầu sẽ không được lưu', prevDone: 'Đây là bản xem trước nên phiếu không được lưu.', openb: '✦ Mở màn ✦', openh: 'Bật loa để nghe nhạc nhé', vp: 'Hãy gửi lời ghi nhận đến những đồng nghiệp đã làm năm 2026 của chúng ta tỏa sáng hơn.', demo: 'Bản xem thử – phiếu chỉ lưu trên máy này.',
+  vi: { vt: 'Bình chọn giải thưởng', opensIn: 'Cổng bình chọn mở sau', closesIn: 'Thời gian bình chọn còn lại', soon: 'Cổng bình chọn chưa mở', soonp: 'Cổng sẽ mở lúc', when: '15:00 · 28/12/2026', demob: 'Xem trước (ban tổ chức)', loading: 'Đang tải…', nolog: 'Bạn chưa đăng nhập intranet', nologp: 'Đăng nhập intranet trước, rồi quay lại trang này để bình chọn.', tologin: 'Đăng nhập intranet', endedp: 'Cảm ơn bạn đã quan tâm. Hẹn gặp bạn tại Year End Party!', notyet: 'Cổng bình chọn chưa mở. Hẹn bạn lúc 15:00 ngày 28/12 nhé!', prev: 'CHẾ ĐỘ XEM TRƯỚC · cổng chưa mở, phiếu bầu sẽ không được lưu', rvMine: 'Xem lại phiếu bầu của tôi', roBan: 'XEM LẠI PHIẾU ĐÃ GỬI · phiếu đã khóa, không thể sửa hay bình chọn lại', roBack: '← Quay lại', prevDone: 'Đây là bản xem trước nên phiếu không được lưu.', openb: '✦ Mở màn ✦', openh: 'Bật loa để nghe nhạc nhé', vp: 'Hãy gửi lời ghi nhận đến những đồng nghiệp đã làm năm 2026 của chúng ta tỏa sáng hơn.', demo: 'Bản xem thử – phiếu chỉ lưu trên máy này.',
     lh: 'Đăng nhập để bình chọn', lp: 'Dùng Mã NV và mật khẩu intranet.', lid: 'Mã nhân viên', lpw: 'Mật khẩu', lgo: 'Vào bình chọn', res: 'Xem kết quả', out: '← Về intranet',
     how: 'Cách bình chọn', r1: 'Mỗi hạng mục chọn 1 hoặc tối đa 2 người', r2: 'Chọn đủ cả 4 hạng mục, bấm “Xem lại & gửi”', r3: 'Mỗi nhân viên chỉ gửi 1 lần duy nhất, gửi rồi không sửa được', r4: 'Mở cổng {o} · hạn chót {c}',
     d: 'ngày', h: 'giờ', m: 'phút', s: 'giây', closed: 'Đã hết hạn bình chọn', srch: 'Tìm tên, vị trí hoặc phòng ban…', sel: (n) => `Đã chọn ${n}/${MAX}`, max: `Mỗi hạng mục chỉ chọn tối đa ${MAX} người`,
     review: 'Xem lại & gửi', need: n => `Còn ${n} hạng mục chưa chọn`, cfh: 'Xác nhận phiếu bầu', cfp: 'Mỗi người chỉ được gửi 1 lần. Sau khi gửi sẽ không sửa được nữa.', back: 'Xem lại', send: 'Gửi bình chọn',
     thx: 'Cảm ơn bạn đã bình chọn!', thxp: 'Phiếu của bạn đã được ghi nhận. Hẹn gặp bạn tại Year End Party để cùng chúc mừng những người tỏa sáng nhất!', yours: 'Phiếu của bạn', sentAt: 'Gửi lúc',
     bad: 'Sai Mã NV hoặc mật khẩu', dup: 'Bạn đã bình chọn rồi', late: 'Đã hết hạn bình chọn', adm: 'Kết quả bình chọn', admp: 'Chỉ chị Nhã Trân và sếp xem được trang này. Kết quả cập nhật theo thời gian thực.', voted: 'đã bình chọn', of: 'trên tổng', turnout: 'tỉ lệ tham gia', toVote: 'Về trang bình chọn', votes: 'phiếu', noVotes: 'Chưa có phiếu', blT: 'Ai đã bình chọn', blP: 'Chưa bình chọn', blN: 'Họ tên', blTm: 'Thời gian', blQ: 'Tìm theo tên, bộ phận…', blNone: 'Chưa có ai bình chọn', blAll: 'Tất cả nhân viên đã bình chọn 🎉', blCsv: 'Tải Excel', blDep: 'Cần deploy bản Code.gs mới để xem danh sách này', sample: '(có kèm phiếu mẫu)' },
-  ko: { openb: '✦ 막을 올리다 ✦', opensIn: '투표 시작까지', closesIn: '투표 마감까지', soon: '아직 투표가 시작되지 않았어요', soonp: '투표 시작', when: '2026년 12월 28일 15:00', demob: '미리보기 (운영진)', loading: '불러오는 중…', nolog: '인트라넷에 로그인하지 않았어요', nologp: '인트라넷에 먼저 로그인한 뒤 이 페이지로 돌아와 투표하세요.', tologin: '인트라넷 로그인', endedp: '관심 가져 주셔서 감사합니다. 연말파티에서 만나요!', notyet: '아직 투표가 시작되지 않았어요. 12월 28일 15:00에 만나요!', prev: '미리보기 모드 · 투표 시작 전이라 저장되지 않습니다', prevDone: '미리보기이므로 투표가 저장되지 않았습니다.', openh: '소리를 켜고 음악을 들어보세요',vt: '시상 투표', vp: '2026년을 더 빛나게 만들어 준 동료에게 감사의 마음을 전해 주세요.', demo: '미리보기 – 투표는 이 기기에만 저장됩니다.',
+  ko: { openb: '✦ 막을 올리다 ✦', opensIn: '투표 시작까지', closesIn: '투표 마감까지', soon: '아직 투표가 시작되지 않았어요', soonp: '투표 시작', when: '2026년 12월 28일 15:00', demob: '미리보기 (운영진)', loading: '불러오는 중…', nolog: '인트라넷에 로그인하지 않았어요', nologp: '인트라넷에 먼저 로그인한 뒤 이 페이지로 돌아와 투표하세요.', tologin: '인트라넷 로그인', endedp: '관심 가져 주셔서 감사합니다. 연말파티에서 만나요!', notyet: '아직 투표가 시작되지 않았어요. 12월 28일 15:00에 만나요!', prev: '미리보기 모드 · 투표 시작 전이라 저장되지 않습니다', rvMine: '내 투표 다시 보기', roBan: '제출한 투표 보기 · 잠긴 투표로 수정하거나 다시 투표할 수 없습니다', roBack: '← 돌아가기', prevDone: '미리보기이므로 투표가 저장되지 않았습니다.', openh: '소리를 켜고 음악을 들어보세요',vt: '시상 투표', vp: '2026년을 더 빛나게 만들어 준 동료에게 감사의 마음을 전해 주세요.', demo: '미리보기 – 투표는 이 기기에만 저장됩니다.',
     lh: '로그인 후 투표하기', lp: '인트라넷 사번과 비밀번호를 사용하세요.', lid: '사번', lpw: '비밀번호', lgo: '투표하러 가기', res: '결과 보기', out: '← 인트라넷으로',
     how: '투표 방법', r1: '부문별 1명 또는 최대 2명 선택', r2: '4개 부문을 모두 선택한 뒤 “확인 후 제출”', r3: '1인 1회만 제출 가능, 제출 후 수정 불가', r4: '시작 {o} · 마감 {c}',
     d: '일', h: '시간', m: '분', s: '초', closed: '투표가 마감되었습니다', srch: '이름·직책·부서 검색…', sel: (n) => `${n}/${MAX}명 선택`, max: `부문별 최대 ${MAX}명까지 선택할 수 있어요`,
@@ -482,14 +482,14 @@ function gate(){
 setInterval(tick, 1000);
 
 /* ---------- trạng thái ---------- */
-let me = null, data = null, picks = {}, view = 'login', q = {}, PEOPLE = {};
+let RO = false, me = null, data = null, picks = {}, view = 'login', q = {}, PEOPLE = {};
 const COLORS = ['#7d0f1d', '#a31d2e', '#f26b1d', '#b8862f', '#5a0912', '#c9502a', '#8e5a1e', '#9b2335'];
 const av = s => { const w = s.n.split(' '), ini = (w[w.length - 2] ? w[w.length - 2][0] : '') + w[w.length - 1][0]; let h = 0; for (const c of s.id) h = (h * 31 + c.charCodeAt(0)) % 997; return `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(ini.toUpperCase())}</div>`; };
 /* ảnh nhân viên trong khung burgundy – ảnh riêng cho trang awards (awards/IBVN00xxx.jpg), không dùng ảnh hồ sơ */
 const fav = s => { const w = s.n.split(' '), ini = ((w[w.length - 2] || ' ')[0] + w[w.length - 1][0]).toUpperCase();
   return `<span class="fav"><span class="ini">${esc(ini)}</span><img class="ph" src="awards/${esc(s.id)}.jpg?v=2" alt="" onerror="this.remove()"><img class="fr" src="awards/frame.webp" alt=""></span>`; };
 const byId = id => PEOPLE[id] || { id, n: id, d: '', p: '' };
-function show(v){ if (v === 'admin' && !(data && data.mgr)) v = 'login'; view = v; ['vLogin', 'vVote', 'vDone', 'vAdmin'].forEach(k => $(k).hidden = k !== 'v' + v[0].toUpperCase() + v.slice(1)); render(); }
+function show(v){ if (v === 'admin' && !(data && data.mgr)) v = 'login'; if (v !== 'vote') RO = false; view = v; ['vLogin', 'vVote', 'vDone', 'vAdmin'].forEach(k => $(k).hidden = k !== 'v' + v[0].toUpperCase() + v.slice(1)); render(); }
 function render(){
   if (view === 'vote') renderVote(); if (view === 'done') renderDone(); if (view === 'admin') renderAdmin();
 }
@@ -498,26 +498,27 @@ function renderVote(){
   if ($('adminB')) { if (data.mgr) $('adminB').hidden = false; else $('adminB').remove(); }   // chỉ ban tổ chức thấy nút kết quả
   const left = AW.filter(a => !(picks[a.k] || []).length).length;
   $('steps').className = 'steps';
-  const pb = me.pre ? `<div class="prev">${esc(t('prev'))}</div>` : '';
+  const pb = RO ? `<div class="prev">${esc(t('roBan'))}${data.mine && data.mine.t ? ' · ' + new Date(data.mine.t).toLocaleString(L === 'ko' ? 'ko-KR' : 'vi-VN') : ''}</div>` : me.pre ? `<div class="prev">${esc(t('prev'))}</div>` : '';
   $('steps').innerHTML = AW.map((a, i) => `<a href="#aw-${a.k}" class="${(picks[a.k] || []).length ? 'ok' : ''}"><i>${(picks[a.k] || []).length ? '✓' : i + 1}</i>${esc(a.n.replace(' AWARD', ''))}</a>`).join('') +
-    `<button class="btn go sb" id="rv1" ${left ? 'disabled' : ''}>${esc(left ? t('need')(left) : t('review'))}</button>`;
+    (RO ? `<button class="btn go sb" id="rv1">${esc(t('roBack'))}</button>` : `<button class="btn go sb" id="rv1" ${left ? 'disabled' : ''}>${esc(left ? t('need')(left) : t('review'))}</button>`);
   $('awards').innerHTML = pb + AW.map(a => {
     const sel = picks[a.k] || [], full = sel.length >= MAX, qq = (q[a.k] || '').toLowerCase();
     const list = data.cands[a.k].filter(s => !qq || (s.n + ' ' + s.d + ' ' + s.p).toLowerCase().includes(qq));
     return `<section class="aw" id="aw-${a.k}"><div class="awh"><div class="num">0${AW.indexOf(a) + 1}.</div><div><h4>${esc(a.n)}<em>${esc(a[L][0])}</em></h4><p>${esc(a[L][1])}</p></div><div class="cnt ${sel.length ? 'full' : ''}">${esc(t('sel')(sel.length))}</div></div>
       <div class="awb"><input class="srch" data-k="${a.k}" placeholder="${esc(t('srch'))}" value="${esc(q[a.k] || '')}">
-      <div class="grid${list.length===5||list.length===6?' g3':''}">${list.map(s => { const on = sel.includes(s.id); return `<button class="cand ${on ? 'on' : ''} ${full && !on ? 'dim' : ''}" data-k="${a.k}" data-id="${s.id}" aria-pressed="${on}">${fav(s)}<div class="ci"><b>${esc(s.n)}</b><span class="ro">${esc(s.p)}</span><span>${esc(s.d)}</span></div><span class="tick">${on ? sel.indexOf(s.id) + 1 : ''}</span></button>`; }).join('')}</div></div></section>`;
-  }).join('') + `<div class="sub"><button class="btn go" id="rv2" ${left ? 'disabled' : ''}>${esc(left ? t('need')(left) : t('review'))}</button></div>`;
-  ['rv1', 'rv2'].forEach(id => $(id).onclick = review);
+      <div class="grid${list.length===5||list.length===6?' g3':''}">${list.map(s => { const on = sel.includes(s.id); return `<button class="cand ${on ? 'on' : ''} ${(full || RO) && !on ? 'dim' : ''}" ${RO ? 'tabindex="-1"' : ''} data-k="${a.k}" data-id="${s.id}" aria-pressed="${on}">${fav(s)}<div class="ci"><b>${esc(s.n)}</b><span class="ro">${esc(s.p)}</span><span>${esc(s.d)}</span></div><span class="tick">${on ? sel.indexOf(s.id) + 1 : ''}</span></button>`; }).join('')}</div></div></section>`;
+  }).join('') + `<div class="sub">${RO ? `<button class="btn go" id="rv2">${esc(t('roBack'))}</button>` : `<button class="btn go" id="rv2" ${left ? 'disabled' : ''}>${esc(left ? t('need')(left) : t('review'))}</button>`}</div>`;
+  ['rv1', 'rv2'].forEach(id => $(id).onclick = RO ? () => { show('done'); scrollTo({ top: 0 }); } : review);
 }
 function summary(p){ return AW.map(a => `<li><b>${esc(a.n)}</b>${(p[a.k] || []).map(id => esc(byId(id).n)).join(' · ')}</li>`).join(''); }
-function review(){ $('sum').innerHTML = summary(picks); $('ov').hidden = false; $('cfs').focus(); }
+function review(){ if (RO) return; $('sum').innerHTML = summary(picks); $('ov').hidden = false; $('cfs').focus(); }
 function renderDone(){
   const m = data.mine;
   $('vDone').innerHTML = `<div class="panel done"><div class="big"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>${esc(t('thx'))}</h3><p style="color:var(--mut);max-width:560px;margin:0 auto">${esc(t('thxp'))}</p>
     <ul class="sum">${summary(m.picks)}</ul>${m.pre ? `<p class="prev">${esc(t('prevDone'))}</p>` : ''}<p style="color:var(--mut);font-size:13px">${esc(t('sentAt'))}: ${new Date(m.t).toLocaleString(L === 'ko' ? 'ko-KR' : 'vi-VN')}</p>
-    <div class="row" style="justify-content:center">${data.mgr ? `<button class="btn go" id="goAdm">${esc(t('res'))}</button>` : ''}<a class="btn emb-hide" id="out2" href="./" style="display:inline-flex;align-items:center;text-decoration:none">${esc(t('out'))}</a></div></div>`;
+    <div class="row" style="justify-content:center">${m.pre ? '' : `<button class="btn" id="rvMine">${esc(t('rvMine'))}</button>`}${data.mgr ? `<button class="btn go" id="goAdm">${esc(t('res'))}</button>` : ''}<a class="btn emb-hide" id="out2" href="./" style="display:inline-flex;align-items:center;text-decoration:none">${esc(t('out'))}</a></div></div>`;
   if ($('goAdm')) $('goAdm').onclick = () => show('admin');
+  if ($('rvMine')) $('rvMine').onclick = () => { RO = true; picks = JSON.parse(JSON.stringify(m.picks || {})); show('vote'); scrollTo({ top: 0 }); };
 }
 /* ---------- ai đã bình chọn / chưa bình chọn (chỉ ban tổ chức) ---------- */
 const fmtT = ms => new Date(ms).toLocaleString(L === 'ko' ? 'ko-KR' : 'vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
@@ -566,9 +567,10 @@ async function boot(){
   else if (isOpen() && !isEnded()) enterVote();
   else { show('login'); gate(); }
 }
-function enterVote(){ if (!me) return; me.pre = !isOpen(); picks = {}; show('vote'); }
+function enterVote(){ if (!me) return; RO = false; me.pre = !isOpen(); picks = {}; show('vote'); }
 /* ---------- sự kiện ---------- */
 $('awards').addEventListener('click', e => {
+  if (RO) return;   // xem lại phiếu đã gửi: không cho chọn lại
   const b = e.target.closest('.cand'); if (!b) return;
   const k = b.dataset.k, id = b.dataset.id, sel = picks[k] = picks[k] || [];
   const i = sel.indexOf(id);
@@ -579,7 +581,7 @@ $('awards').addEventListener('input', e => { if (!e.target.classList.contains('s
 if ($('adminB')) $('adminB').onclick = () => { if (data && data.mgr) show('admin'); };
 $('demoB').onclick = () => { if (data && data.mgr) enterVote(); };
 $('cfb').onclick = () => { $('ov').hidden = true; };
-$('cfs').onclick = async () => { $('cfs').disabled = true; try { data.mine = me.pre ? { t: Date.now(), picks: JSON.parse(JSON.stringify(picks)), pre: 1 } : await API.vote(picks); $('ov').hidden = true; show('done'); scrollTo({ top: 0, behavior: 'smooth' }); confetti(); fanfare(); }
+$('cfs').onclick = async () => { if (RO) return; $('cfs').disabled = true; try { data.mine = me.pre ? { t: Date.now(), picks: JSON.parse(JSON.stringify(picks)), pre: 1 } : await API.vote(picks); $('ov').hidden = true; show('done'); scrollTo({ top: 0, behavior: 'smooth' }); confetti(); fanfare(); }
   catch (err) { $('ov').hidden = true; flash(err.message); } finally { $('cfs').disabled = false; } };
 addEventListener('keydown', e => { if (e.key === 'Escape') $('ov').hidden = true; });
 let ft = 0;
