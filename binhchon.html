@@ -200,7 +200,7 @@ html.embed .top{display:none!important}
 
 <style>
 .ov{position:fixed;inset:0;background:rgba(40,20,5,.55);display:grid;place-items:center;padding:16px;z-index:20}
-.ov[hidden]{display:none}
+.ov[hidden]{display:none!important}
 .md{background:var(--card);border-radius:28px;padding:24px clamp(16px,4vw,32px);width:min(560px,100%);max-height:92vh;overflow:auto}
 .md h3{margin:0 0 4px;font-size:26px;font-weight:900;color:var(--or)}
 .md p{margin:0 0 14px;color:var(--mut)}
@@ -489,13 +489,13 @@ const av = s => { const w = s.n.split(' '), ini = (w[w.length - 2] ? w[w.length 
 const fav = s => { const w = s.n.split(' '), ini = ((w[w.length - 2] || ' ')[0] + w[w.length - 1][0]).toUpperCase();
   return `<span class="fav"><span class="ini">${esc(ini)}</span><img class="ph" src="awards/${esc(s.id)}.jpg?v=2" alt="" onerror="this.remove()"><img class="fr" src="awards/frame.webp" alt=""></span>`; };
 const byId = id => PEOPLE[id] || { id, n: id, d: '', p: '' };
-function show(v){ view = v; ['vLogin', 'vVote', 'vDone', 'vAdmin'].forEach(k => $(k).hidden = k !== 'v' + v[0].toUpperCase() + v.slice(1)); render(); }
+function show(v){ if (v === 'admin' && !(data && data.mgr)) v = 'login'; view = v; ['vLogin', 'vVote', 'vDone', 'vAdmin'].forEach(k => $(k).hidden = k !== 'v' + v[0].toUpperCase() + v.slice(1)); render(); }
 function render(){
   if (view === 'vote') renderVote(); if (view === 'done') renderDone(); if (view === 'admin') renderAdmin();
 }
 function renderVote(){
   $('meAv').outerHTML = av(me).replace('class="av"', 'class="av" id="meAv"'); $('meN').textContent = me.n; $('meD').textContent = me.id + ' · ' + me.d;
-  $('adminB').hidden = !data.mgr;
+  if ($('adminB')) { if (data.mgr) $('adminB').hidden = false; else $('adminB').remove(); }   // chỉ ban tổ chức thấy nút kết quả
   const left = AW.filter(a => !(picks[a.k] || []).length).length;
   $('steps').className = 'steps';
   const pb = me.pre ? `<div class="prev">${esc(t('prev'))}</div>` : '';
@@ -558,15 +558,15 @@ async function boot(){
   if (!TOKEN) return;
   try { data = await API.get(); }
   catch (err) { $('loading').hidden = true; if (/đăng nhập|phiên|token|SESSION|LOGIN/i.test(err.message)) { $('nolog').hidden = false; } else $('lerr').textContent = err.message; return; }
-  OFF = data.now - Date.now(); OPEN = new Date(data.open); DEADLINE = new Date(data.close); applyLang();
-  me = data.me; me.pre = false;
+  OFF = data.now - Date.now(); OPEN = new Date(data.open); DEADLINE = new Date(data.close);
+  me = data.me; me.pre = false; applyLang();
   AW.forEach(a => (data.cands[a.k] || []).forEach(c => PEOPLE[c.id] = c));
   tick();
   if (data.mine) show('done');
   else if (isOpen() && !isEnded()) enterVote();
   else { show('login'); gate(); }
 }
-function enterVote(){ me.pre = !isOpen(); picks = {}; show('vote'); }
+function enterVote(){ if (!me) return; me.pre = !isOpen(); picks = {}; show('vote'); }
 /* ---------- sự kiện ---------- */
 $('awards').addEventListener('click', e => {
   const b = e.target.closest('.cand'); if (!b) return;
@@ -576,7 +576,7 @@ $('awards').addEventListener('click', e => {
   const y = scrollY; renderVote(); scrollTo(0, y);
 });
 $('awards').addEventListener('input', e => { if (!e.target.classList.contains('srch')) return; const k = e.target.dataset.k; q[k] = e.target.value; const pos = e.target.selectionStart, y = scrollY; renderVote(); scrollTo(0, y); const n = document.querySelector(`.srch[data-k="${k}"]`); n.focus(); n.setSelectionRange(pos, pos); });
-$('adminB').onclick = () => show('admin');
+if ($('adminB')) $('adminB').onclick = () => { if (data && data.mgr) show('admin'); };
 $('demoB').onclick = () => { if (data && data.mgr) enterVote(); };
 $('cfb').onclick = () => { $('ov').hidden = true; };
 $('cfs').onclick = async () => { $('cfs').disabled = true; try { data.mine = me.pre ? { t: Date.now(), picks: JSON.parse(JSON.stringify(picks)), pre: 1 } : await API.vote(picks); $('ov').hidden = true; show('done'); scrollTo({ top: 0, behavior: 'smooth' }); confetti(); fanfare(); }
