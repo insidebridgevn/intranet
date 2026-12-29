@@ -220,6 +220,15 @@ html.embed .top{display:none!important}
 .kpi span{font-size:13px;color:var(--mut)}
 .tbar{height:12px;background:var(--cream);border-radius:999px;overflow:hidden;margin-top:6px}
 .tbar i{display:block;height:100%;background:var(--or);border-radius:999px}
+.bl{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 34px rgba(125,15,29,.07);padding:18px}
+.bl h4{margin:0;font-size:18px;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bl h4 .c{background:var(--bur,#7d0f1d);color:#fff;border-radius:99px;padding:2px 11px;font-size:13px}
+.bl .tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bl input{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;background:var(--bg,#fff);color:inherit}
+.bl .scr{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+.bl table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:860px}.bl th,.bl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.bl th{position:sticky;top:0;background:#f7ead9;color:#7d0f1d;font-weight:800;z-index:1;white-space:nowrap}.bl td small{display:block;color:var(--mut)}.bl td.tm{white-space:nowrap;color:var(--mut)}
+.bl td.pk span{display:block}.bl td:nth-child(2){min-width:160px}.bl table{min-width:900px}
+.bl .grp{margin:10px 0}.bl .grp b{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}.bl .chips{display:flex;flex-wrap:wrap;gap:6px}.bl .chips span{border:1.5px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13px;background:#fffaf2}
+.bl .csv{border:1.5px solid #7d0f1d;color:#7d0f1d;background:transparent;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
 .res .card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
 .res h4{margin:0 0 10px;font-size:18px;font-weight:900}
@@ -431,14 +440,14 @@ const T = {
     d: 'ngày', h: 'giờ', m: 'phút', s: 'giây', closed: 'Đã hết hạn bình chọn', srch: 'Tìm tên, vị trí hoặc phòng ban…', sel: (n) => `Đã chọn ${n}/${MAX}`, max: `Mỗi hạng mục chỉ chọn tối đa ${MAX} người`,
     review: 'Xem lại & gửi', need: n => `Còn ${n} hạng mục chưa chọn`, cfh: 'Xác nhận phiếu bầu', cfp: 'Mỗi người chỉ được gửi 1 lần. Sau khi gửi sẽ không sửa được nữa.', back: 'Xem lại', send: 'Gửi bình chọn',
     thx: 'Cảm ơn bạn đã bình chọn!', thxp: 'Phiếu của bạn đã được ghi nhận. Hẹn gặp bạn tại Year End Party để cùng chúc mừng những người tỏa sáng nhất!', yours: 'Phiếu của bạn', sentAt: 'Gửi lúc',
-    bad: 'Sai Mã NV hoặc mật khẩu', dup: 'Bạn đã bình chọn rồi', late: 'Đã hết hạn bình chọn', adm: 'Kết quả bình chọn', admp: 'Chỉ chị Nhã Trân và sếp xem được trang này. Kết quả cập nhật theo thời gian thực.', voted: 'đã bình chọn', of: 'trên tổng', turnout: 'tỉ lệ tham gia', toVote: 'Về trang bình chọn', votes: 'phiếu', noVotes: 'Chưa có phiếu', sample: '(có kèm phiếu mẫu)' },
+    bad: 'Sai Mã NV hoặc mật khẩu', dup: 'Bạn đã bình chọn rồi', late: 'Đã hết hạn bình chọn', adm: 'Kết quả bình chọn', admp: 'Chỉ chị Nhã Trân và sếp xem được trang này. Kết quả cập nhật theo thời gian thực.', voted: 'đã bình chọn', of: 'trên tổng', turnout: 'tỉ lệ tham gia', toVote: 'Về trang bình chọn', votes: 'phiếu', noVotes: 'Chưa có phiếu', blT: 'Ai đã bình chọn', blP: 'Chưa bình chọn', blN: 'Họ tên', blTm: 'Thời gian', blQ: 'Tìm theo tên, bộ phận…', blNone: 'Chưa có ai bình chọn', blAll: 'Tất cả nhân viên đã bình chọn 🎉', blCsv: 'Tải Excel', blDep: 'Cần deploy bản Code.gs mới để xem danh sách này', sample: '(có kèm phiếu mẫu)' },
   ko: { openb: '✦ 막을 올리다 ✦', opensIn: '투표 시작까지', closesIn: '투표 마감까지', soon: '아직 투표가 시작되지 않았어요', soonp: '투표 시작', when: '2026년 12월 28일 15:00', demob: '미리보기 (운영진)', loading: '불러오는 중…', nolog: '인트라넷에 로그인하지 않았어요', nologp: '인트라넷에 먼저 로그인한 뒤 이 페이지로 돌아와 투표하세요.', tologin: '인트라넷 로그인', endedp: '관심 가져 주셔서 감사합니다. 연말파티에서 만나요!', notyet: '아직 투표가 시작되지 않았어요. 12월 28일 15:00에 만나요!', prev: '미리보기 모드 · 투표 시작 전이라 저장되지 않습니다', prevDone: '미리보기이므로 투표가 저장되지 않았습니다.', openh: '소리를 켜고 음악을 들어보세요',vt: '시상 투표', vp: '2026년을 더 빛나게 만들어 준 동료에게 감사의 마음을 전해 주세요.', demo: '미리보기 – 투표는 이 기기에만 저장됩니다.',
     lh: '로그인 후 투표하기', lp: '인트라넷 사번과 비밀번호를 사용하세요.', lid: '사번', lpw: '비밀번호', lgo: '투표하러 가기', res: '결과 보기', out: '← 인트라넷으로',
     how: '투표 방법', r1: '부문별 1명 또는 최대 2명 선택', r2: '4개 부문을 모두 선택한 뒤 “확인 후 제출”', r3: '1인 1회만 제출 가능, 제출 후 수정 불가', r4: '시작 {o} · 마감 {c}',
     d: '일', h: '시간', m: '분', s: '초', closed: '투표가 마감되었습니다', srch: '이름·직책·부서 검색…', sel: (n) => `${n}/${MAX}명 선택`, max: `부문별 최대 ${MAX}명까지 선택할 수 있어요`,
     review: '확인 후 제출', need: n => `${n}개 부문이 남았어요`, cfh: '투표 확인', cfp: '1인 1회만 제출할 수 있으며 제출 후에는 수정할 수 없습니다.', back: '다시 보기', send: '투표 제출',
     thx: '투표해 주셔서 감사합니다!', thxp: '투표가 접수되었습니다. 연말파티에서 가장 빛난 동료들을 함께 축하해요!', yours: '나의 투표', sentAt: '제출 시간',
-    bad: '사번 또는 비밀번호가 올바르지 않습니다', dup: '이미 투표하셨습니다', late: '투표가 마감되었습니다', adm: '투표 결과', admp: '담당자와 대표님만 볼 수 있는 페이지입니다. 결과는 실시간으로 업데이트됩니다.', voted: '명 투표 완료', of: '전체', turnout: '참여율', toVote: '투표 페이지로', votes: '표', noVotes: '아직 투표 없음', sample: '(예시 투표 포함)' }
+    bad: '사번 또는 비밀번호가 올바르지 않습니다', dup: '이미 투표하셨습니다', late: '투표가 마감되었습니다', adm: '투표 결과', admp: '담당자와 대표님만 볼 수 있는 페이지입니다. 결과는 실시간으로 업데이트됩니다.', voted: '명 투표 완료', of: '전체', turnout: '참여율', toVote: '투표 페이지로', votes: '표', noVotes: '아직 투표 없음', blT: '투표한 사람', blP: '아직 투표하지 않은 사람', blN: '이름', blTm: '시간', blQ: '이름, 부서로 검색…', blNone: '아직 투표한 사람이 없습니다', blAll: '모든 직원이 투표했습니다 🎉', blCsv: '엑셀 다운로드', blDep: '이 목록을 보려면 새 Code.gs를 배포해야 합니다', sample: '(예시 투표 포함)' }
 };
 const QS = new URLSearchParams(location.search);
 if (QS.get('embed')) document.documentElement.classList.add('embed');
@@ -510,13 +519,38 @@ function renderDone(){
     <div class="row" style="justify-content:center">${data.mgr ? `<button class="btn go" id="goAdm">${esc(t('res'))}</button>` : ''}<a class="btn emb-hide" id="out2" href="./" style="display:inline-flex;align-items:center;text-decoration:none">${esc(t('out'))}</a></div></div>`;
   if ($('goAdm')) $('goAdm').onclick = () => show('admin');
 }
+/* ---------- ai đã bình chọn / chưa bình chọn (chỉ ban tổ chức) ---------- */
+const fmtT = ms => new Date(ms).toLocaleString(L === 'ko' ? 'ko-KR' : 'vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+function ballotsHtml(r){
+  if (!r.ballots) return `<div class="bl"><p style="color:var(--mut);margin:0">${esc(t('blDep'))}</p></div>`;
+  const rows = r.ballots.map((b, i) => { const p = byId(b.id);
+    return `<tr data-q="${esc((p.n + ' ' + p.d + ' ' + b.id).toLowerCase())}"><td>${i + 1}</td><td><b>${esc(p.n)}</b><small>${esc(p.d || '')}</small></td><td class="tm">${esc(fmtT(b.t))}</td>${AW.map(a => `<td class="pk">${(b.picks[a.k] || []).map(id => `<span>${esc(byId(id).n)}</span>`).join('') || '–'}</td>`).join('')}</tr>`; }).join('');
+  const groups = {}; (r.pending || []).forEach(id => { const p = byId(id); (groups[p.d || '—'] = groups[p.d || '—'] || []).push(p); });
+  const pend = Object.keys(groups).sort().map(d => `<div class="grp"><b>${esc(d)} · ${groups[d].length}</b><div class="chips">${groups[d].sort((x, y) => x.n.localeCompare(y.n, 'vi')).map(p => `<span>${esc(p.n)}</span>`).join('')}</div></div>`).join('');
+  return `<div class="bl"><h4>${esc(t('blT'))}<span class="c">${r.ballots.length}</span></h4>
+    ${r.ballots.length ? `<div class="tools"><input id="blQ" type="search" placeholder="${esc(t('blQ'))}"><button class="csv" id="blCsv">${esc(t('blCsv'))}</button></div>
+    <div class="scr"><table><thead><tr><th>#</th><th>${esc(t('blN'))}</th><th>${esc(t('blTm'))}</th>${AW.map(a => `<th>${esc(a.n.replace(/ AWARD$/i, ''))}</th>`).join('')}</tr></thead><tbody id="blBody">${rows}</tbody></table></div>` : `<p style="color:var(--mut)">${esc(t('blNone'))}</p>`}</div>
+  <div class="bl"><h4>${esc(t('blP'))}<span class="c">${(r.pending || []).length}</span></h4>${pend || `<p style="color:var(--mut)">${esc(t('blAll'))}</p>`}</div>`;
+}
+function wireBallots(r){
+  const q = $('blQ'); if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); document.querySelectorAll('#blBody tr').forEach(tr => { tr.hidden = !!v && !tr.dataset.q.includes(v); }); };
+  const c = $('blCsv'); if (c) c.onclick = () => {
+    const cell = x => '"' + String(x).replace(/"/g, '""') + '"';
+    const head = ['Mã NV', 'Họ tên', 'Bộ phận', 'Thời gian'].concat(AW.map(a => a.n));
+    const lines = [head.map(cell).join(',')].concat(r.ballots.map(b => { const p = byId(b.id); return [b.id, p.n, p.d || '', new Date(b.t).toLocaleString('vi-VN')].concat(AW.map(a => (b.picks[a.k] || []).map(id => byId(id).n).join('; '))).map(cell).join(','); }));
+    lines.push('', cell('Chưa bình chọn'));
+    (r.pending || []).forEach(id => { const p = byId(id); lines.push([id, p.n, p.d || ''].map(cell).join(',')); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'IBVN-AWARDS-2026-binh-chon.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
 async function renderAdmin(){
   let r; try { r = await API.results(); } catch (err) { $('vAdmin').innerHTML = `<div class="panel"><p>${esc(err.message)}</p></div>`; return; }
   Object.assign(PEOPLE, r.emp || {}); const pct = r.total ? Math.round(r.voted / r.total * 100) : 0;
   $('vAdmin').innerHTML = `<div class="adm"><div class="who"><div><h3>${esc(t('adm'))}</h3><span>${esc(t('admp'))}</span></div><div class="sp"></div><button class="lnk" id="toV">${esc(t('toVote'))}</button></div>
     <div class="kpi"><div><b>${r.voted}</b><span>${esc(t('voted'))}</span></div><div><b>${r.total}</b><span>${esc(t('of'))}</span></div><div style="min-width:220px"><b>${pct}%</b><span>${esc(t('turnout'))}</span><div class="tbar"><i style="width:${pct}%"></i></div></div></div>
     <div class="res">${AW.map(a => { const e = Object.entries(r.tally[a.k]).sort((x, y) => y[1] - x[1]), mx = e.length ? e[0][1] : 1;
-      return `<div class="card"><h4>${esc(a.n)}</h4>${e.length ? e.map(([id, n], i) => `<div class="rr"><span class="k">${i + 1}</span><span class="nm">${esc(byId(id).n)}</span><div class="br"><i style="width:${n / mx * 100}%"></i></div><span class="n">${n}</span></div>`).join('') : `<p style="color:var(--mut)">${esc(t('noVotes'))}</p>`}</div>`; }).join('')}</div></div>`;
+      return `<div class="card"><h4>${esc(a.n)}</h4>${e.length ? e.map(([id, n], i) => `<div class="rr"><span class="k">${i + 1}</span><span class="nm">${esc(byId(id).n)}</span><div class="br"><i style="width:${n / mx * 100}%"></i></div><span class="n">${n}</span></div>`).join('') : `<p style="color:var(--mut)">${esc(t('noVotes'))}</p>`}</div>`; }).join('')}</div>${ballotsHtml(r)}</div>`;
+  wireBallots(r);
   $('toV').onclick = () => { if (data.mine) show('done'); else if (isOpen() && !isEnded()) enterVote(); else { show('login'); gate(); } };
 }
 async function boot(){
